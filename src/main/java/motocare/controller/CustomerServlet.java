@@ -5,17 +5,14 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.NoSuchElementException;
-import java.util.UUID;
 import motocare.model.Vehicle;
 import motocare.service.CustomerService;
 import motocare.service.CustomerService.CustomerView;
 
 @WebServlet("/pelanggan/*")
 public class CustomerServlet extends HttpServlet {
-    private static final String CSRF_TOKEN = "csrfToken";
     private CustomerService service;
 
     @Override
@@ -32,13 +29,6 @@ public class CustomerServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        HttpSession session = request.getSession(false);
-        Object token = session == null ? null : session.getAttribute(CSRF_TOKEN);
-        if (token == null || !token.equals(request.getParameter(CSRF_TOKEN))) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN);
-            return;
-        }
-
         String id = request.getParameter("id");
         try {
             String result;
@@ -88,7 +78,6 @@ public class CustomerServlet extends HttpServlet {
     private void render(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setAttribute("section", "/pelanggan");
-        response.setHeader("Cache-Control", "no-store");
         String page;
         try {
             switch (action(request)) {
@@ -135,14 +124,6 @@ public class CustomerServlet extends HttpServlet {
                 default -> {
                     response.sendError(HttpServletResponse.SC_NOT_FOUND);
                     return;
-                }
-            }
-            if (page.endsWith("-form") || "deactivate".equals(page)) {
-                HttpSession session = request.getSession();
-                synchronized (session) {
-                    if (session.getAttribute(CSRF_TOKEN) == null) {
-                        session.setAttribute(CSRF_TOKEN, UUID.randomUUID().toString());
-                    }
                 }
             }
             request.getRequestDispatcher("/WEB-INF/views/" + page + ".jsp").forward(request, response);

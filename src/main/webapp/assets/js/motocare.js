@@ -43,3 +43,27 @@ if (vehicleForm) {
     window.addEventListener('pageshow', updateSpecification);
     updateSpecification();
 }
+
+const discountForm = document.querySelector('[data-discount-form]');
+if (discountForm) {
+    const policy = discountForm.elements.diskon;
+    const percentField = discountForm.querySelector('[data-discount-percent]');
+    const percentage = discountForm.elements.persen;
+
+    function updateDiscount() {
+        const selected = policy.value === 'percent';
+        percentField.hidden = !selected;
+        percentage.disabled = !selected;
+        percentage.required = selected;
+    }
+
+    policy.addEventListener('change', updateDiscount);
+    window.addEventListener('pageshow', updateDiscount);
+    updateDiscount();
+}
+
+const printInvoice = document.querySelector('[data-print-invoice]');
+if (printInvoice) {
+    printInvoice.hidden = false;
+    printInvoice.addEventListener('click', () => window.print());
+}

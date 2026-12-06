@@ -12,56 +12,76 @@ import motocare.model.Motorcycle;
 import motocare.model.Vehicle;
 
 public class CustomerService {
-    private final AppData data = new AppData();
+    private final AppData data;
     private int nextCustomerNumber = 1;
 
-    public synchronized CustomerView addCustomer(String name, String phone) {
-        String id = String.format(Locale.ROOT, "PLG-%04d", nextCustomerNumber);
-        Customer customer = new Customer(id, name, phone);
-        data.addCustomer(customer);
-        nextCustomerNumber++;
-        return toView(customer);
+    public CustomerService() {
+        this(new AppData());
     }
 
-    public synchronized void updateCustomer(String id, String name, String phone) {
-        Customer customer = requireCustomer(id);
-        // Validasi kedua nilai sebelum mengubah data pelanggan yang sudah tersimpan.
-        Customer validated = new Customer(customer.getId(), name, phone);
-        customer.setName(validated.getName());
-        customer.setPhone(validated.getPhone());
+    public CustomerService(AppData data) {
+        this.data = data;
     }
 
-    public synchronized void deactivateCustomer(String id) {
-        requireCustomer(id).deactivate();
+    public CustomerView addCustomer(String name, String phone) {
+        synchronized (data) {
+            String id = String.format(Locale.ROOT, "PLG-%04d", nextCustomerNumber);
+            Customer customer = new Customer(id, name, phone);
+            data.addCustomer(customer);
+            nextCustomerNumber++;
+            return toView(customer);
+        }
     }
 
-    public synchronized void registerVehicle(String id, String type, String plateNumber, String brand,
+    public void updateCustomer(String id, String name, String phone) {
+        synchronized (data) {
+            Customer customer = requireCustomer(id);
+            // Validasi kedua nilai sebelum mengubah data pelanggan yang sudah tersimpan.
+            Customer validated = new Customer(customer.getId(), name, phone);
+            customer.setName(validated.getName());
+            customer.setPhone(validated.getPhone());
+        }
+    }
+
+    public void deactivateCustomer(String id) {
+        synchronized (data) {
+            requireCustomer(id).deactivate();
+        }
+    }
+
+    public void registerVehicle(String id, String type, String plateNumber, String brand,
             String model, int year, int specification) {
-        Customer owner = requireCustomer(id);
-        Vehicle vehicle = switch (type) {
-            case "motor" -> new Motorcycle(plateNumber, brand, model, year, owner, specification);
-            case "mobil" -> new Car(plateNumber, brand, model, year, owner, specification);
-            default -> throw new IllegalArgumentException("Pilih jenis sepeda motor atau mobil.");
-        };
-        data.registerVehicle(owner, vehicle);
+        synchronized (data) {
+            Customer owner = requireCustomer(id);
+            Vehicle vehicle = switch (type) {
+                case "motor" -> new Motorcycle(plateNumber, brand, model, year, owner, specification);
+                case "mobil" -> new Car(plateNumber, brand, model, year, owner, specification);
+                default -> throw new IllegalArgumentException("Pilih jenis sepeda motor atau mobil.");
+            };
+            data.registerVehicle(owner, vehicle);
+        }
     }
 
-    public synchronized CustomerView getCustomer(String id) {
-        return toView(requireCustomer(id));
+    public CustomerView getCustomer(String id) {
+        synchronized (data) {
+            return toView(requireCustomer(id));
+        }
     }
 
-    public synchronized List<CustomerView> searchCustomers(String query) {
-        String keyword = query.strip().toLowerCase(Locale.ROOT);
-        List<Customer> customers = new ArrayList<>(data.getCustomers());
-        Collections.reverse(customers);
-        return customers.stream()
-                .filter(customer -> customer.getId().toLowerCase(Locale.ROOT).contains(keyword)
-                || customer.getName().toLowerCase(Locale.ROOT).contains(keyword))
-                .map(this::toView)
-                .toList();
+    public List<CustomerView> searchCustomers(String query) {
+        synchronized (data) {
+            String keyword = query.strip().toLowerCase(Locale.ROOT);
+            List<Customer> customers = new ArrayList<>(data.getCustomers());
+            Collections.reverse(customers);
+            return customers.stream()
+                    .filter(customer -> customer.getId().toLowerCase(Locale.ROOT).contains(keyword)
+                    || customer.getName().toLowerCase(Locale.ROOT).contains(keyword))
+                    .map(this::toView)
+                    .toList();
+        }
     }
 
-    public synchronized Overview getOverview() {
+    public Overview getOverview() {
         List<CustomerView> customers = searchCustomers("");
         long active = customers.stream().filter(CustomerView::active).count();
         List<VehicleView> vehicles = customers.stream().flatMap(customer -> customer.vehicles().stream()).toList();

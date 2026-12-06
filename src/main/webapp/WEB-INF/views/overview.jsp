@@ -51,4 +51,14 @@
             </dl>
         </section>
     </div>
+    <section class="panel overview-orders" aria-labelledby="recent-order-heading">
+        <div class="panel-heading">
+            <div><h2 id="recent-order-heading">Aktivitas servis</h2><p>${orderCounts.waiting()} menunggu · ${orderCounts.processing()} diproses · ${orderCounts.finished()} selesai</p></div>
+            <a class="btn btn-outline-secondary btn-small panel-link" href="<c:url value='/layanan'/>">Lihat order<ui:icon name="arrow-right"/></a>
+        </div>
+        <c:choose>
+            <c:when test="${empty recentOrders}"><p class="empty-state">Belum ada order servis.</p></c:when>
+            <c:otherwise><ui:order-table rows="${recentOrders}" history="false"/></c:otherwise>
+        </c:choose>
+    </section>
 </ui:layout>

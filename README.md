@@ -1,8 +1,8 @@
-# MotoCare Phase 1
+# MotoCare
 
-MotoCare adalah aplikasi web untuk pencatatan pelanggan dan kendaraan bengkel. Overview menampilkan ringkasan data yang sama dengan direktori pelanggan. Petugas dapat mencari, menambah, mengedit, menonaktifkan pelanggan, dan mendaftarkan kendaraan milik pelanggan aktif.
+MotoCare adalah aplikasi web untuk operasional bengkel. Petugas dapat mengelola pelanggan dan kendaraan, menyiapkan katalog dan data mekanik, membuat order servis, menghitung biaya, menerbitkan invoice, serta menelusuri riwayat berdasarkan nomor polisi. Overview menampilkan aktivitas dari modul-modul tersebut.
 
-Saat pertama dibuka tersedia 8 pelanggan dan 11 kendaraan fiktif. Semua perubahan digunakan bersama selama aplikasi berjalan dan direset ke data awal saat restart atau redeploy. Demo dapat berjalan tanpa MySQL.
+Saat pertama dibuka tersedia 8 pelanggan, 11 kendaraan, 5 layanan, 3 mekanik, 5 order, dan 1 invoice fiktif. Semua perubahan digunakan bersama selama aplikasi berjalan dan direset ke data awal saat restart atau redeploy. Demo dapat berjalan tanpa MySQL.
 
 ## Buka dan jalankan di Apache NetBeans
 
@@ -27,19 +27,19 @@ Build menghasilkan `target/motocare.war`. Salin WAR ke `webapps` pada Tomcat 10.
 
 ## Demo singkat
 
-1. Buka **Pelanggan & Kendaraan** dan cari `PLG-0008` atau `Rizky`.
-2. Tambah pelanggan dengan nama dan telepon seperti `+6281200001234`. ID dibuat otomatis dan tetap sama saat nama atau telepon diedit.
-3. Dari detail pelanggan, pilih **Tambah kendaraan**. Jenis **Sepeda motor** meminta kapasitas mesin, sedangkan **Mobil** meminta jumlah kursi. Coba nomor polisi yang sama dengan variasi huruf atau spasi pada pelanggan lain untuk melihat penolakan duplikat.
-4. Konfirmasikan **Nonaktifkan pelanggan**. Profil dan daftar kendaraan tetap tersedia. Pendaftaran kendaraan baru untuk pelanggan itu diblokir.
-5. Kembali ke **Overview** untuk melihat perubahan jumlah dan daftar pelanggan terbaru.
+1. Buka **Pelanggan & Kendaraan** dan cari `PLG-0008` atau `Rizky`. Dari detail kendaraan miliknya, klik **Buat order**, isi keluhan, dan pilih minimal satu layanan.
+2. Pada detail order, pilih **Tetapkan mekanik**, lalu klik **Mulai pengerjaan** dan **Tandai selesai**. Untuk langsung mencoba penugasan, buka contoh `ORD-0005` dari daftar order.
+3. Klik **Lihat estimasi**, pilih **Diskon persentase**, dan klik **Hitung estimasi**. Setelah nominal sesuai, pilih **Terbitkan invoice** atau buka `INV-0001` sebagai contoh tagihan yang sudah terbit. Gunakan **Cetak invoice** untuk membuka dialog cetak browser.
+4. Di **Riwayat Servis**, cari nomor polisi kendaraan tersebut atau masukkan `b 4307 umc` untuk menemukan `INV-0001`. Filter status tersedia di daftar order dan riwayat.
+5. Dari **Layanan & Order Servis**, buka **Katalog layanan** untuk menambah atau mengubah tarif dan **Mekanik** untuk mendaftarkan petugas. Perubahan tarif terbaru dipakai ketika estimasi dihitung ulang. Invoice yang sudah terbit tetap memakai rincian saat penerbitan.
 
 ## Struktur MVC
 
 | Lokasi | Peran |
 | --- | --- |
-| `src/main/java/motocare/model/` | Hierarki `Person` dan `Vehicle`, asosiasi pemilik, dan validasi domain dalam `AppData`. |
+| `src/main/java/motocare/model/` | Hierarki `Person` dan `Vehicle`, model order dan invoice, serta validasi relasi di `AppData`. |
 | `src/main/java/motocare/controller/` | Servlet untuk navigasi, pemrosesan form, dan penerusan data ke JSP. |
-| `src/main/java/motocare/service/` | Operasi demo, pencarian, dan ringkasan Overview. |
+| `src/main/java/motocare/service/` | Pengelolaan pelanggan, katalog, order, riwayat, dan penagihan yang memakai satu `AppData`. |
 | `src/main/java/motocare/config/` | Inisialisasi data demo dan utilitas uji koneksi JDBC. |
 | `src/main/java/motocare/repository/` | Package untuk integrasi repository pada fase berikutnya. |
 | `src/main/webapp/WEB-INF/` | Halaman JSP dan komponen reusable dengan JSTL serta Expression Language. |

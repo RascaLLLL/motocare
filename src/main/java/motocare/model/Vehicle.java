@@ -12,7 +12,7 @@ public abstract class Vehicle {
     private final Customer owner;
 
     protected Vehicle(String plateNumber, String brand, String model, int year, Customer owner) {
-        this.plateNumber = plateNumber == null ? "" : plateNumber.replaceAll("(?U)\\s+", "").toUpperCase(Locale.ROOT);
+        this.plateNumber = normalizePlateNumber(plateNumber);
         if (this.plateNumber.isEmpty()) {
             throw new IllegalArgumentException("Nomor polisi wajib diisi.");
         }
@@ -57,6 +57,10 @@ public abstract class Vehicle {
 
     public static int currentYear() {
         return Year.now(ZoneId.of("Asia/Jakarta")).getValue();
+    }
+
+    public static String normalizePlateNumber(String value) {
+        return value == null ? "" : value.replaceAll("(?U)\\s+", "").toUpperCase(Locale.ROOT);
     }
 
     public abstract String getDescription();

@@ -54,6 +54,10 @@
                                     <span>${vehicle.motorcycle() ? 'Sepeda motor' : 'Mobil'} · ${vehicle.year()}</span>
                                 </div>
                                 <span class="plate tabular"><c:out value="${vehicle.plateNumber()}"/></span>
+                                <c:if test="${customer.active()}">
+                                    <c:url value="/layanan/order/tambah" var="createOrderUrl"><c:param name="plat" value="${vehicle.plateNumber()}"/></c:url>
+                                    <a class="btn btn-small btn-outline-secondary" href="${createOrderUrl}">Buat order</a>
+                                </c:if>
                             </li>
                         </c:forEach>
                     </ul>

@@ -3,13 +3,22 @@ package motocare.config;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
+import java.util.List;
+import motocare.model.AppData;
+import motocare.model.OrderStatus;
+import motocare.service.BillingService;
 import motocare.service.CustomerService;
+import motocare.service.PercentageDiscountPolicy;
+import motocare.service.WorkshopService;
 
 @WebListener
 public class ApplicationSetup implements ServletContextListener {
     @Override
     public void contextInitialized(ServletContextEvent event) {
-        CustomerService service = new CustomerService();
+        AppData data = new AppData();
+        CustomerService service = new CustomerService(data);
+        WorkshopService workshop = new WorkshopService(data);
+        BillingService billing = new BillingService(data, workshop);
 
         String nabila = service.addCustomer("Nabila Putri", "081200000801").id();
         String dwi = service.addCustomer("Dwi Mahendra", "081200000802").id();
@@ -33,6 +42,42 @@ public class ApplicationSetup implements ServletContextListener {
         service.registerVehicle(rizky, "mobil", "B 6304 UMC", "Toyota", "Avanza", 2021, 7);
         service.deactivateCustomer(sari);
 
+        addWorkshopExamples(workshop, billing);
+
         event.getServletContext().setAttribute(CustomerService.class.getName(), service);
+        event.getServletContext().setAttribute(WorkshopService.class.getName(), workshop);
+        event.getServletContext().setAttribute(BillingService.class.getName(), billing);
+    }
+
+    private void addWorkshopExamples(WorkshopService workshop, BillingService billing) {
+        workshop.addService("LYN-001", "Ganti Oli", "Penggantian oli mesin sesuai spesifikasi kendaraan.", 75_000);
+        workshop.addService("LYN-002", "Servis Ringan", "Pemeriksaan berkala dan penyetelan komponen ringan.", 100_000);
+        workshop.addService("LYN-003", "Pemeriksaan Rem", "Pemeriksaan kampas, minyak rem, dan respons pengereman.", 50_000);
+        workshop.addService("LYN-004", "Pemeriksaan Mesin", "Pemeriksaan gejala dan kondisi komponen mesin.", 150_000);
+        workshop.addService("LYN-005", "Pembersihan Filter", "Pembersihan filter udara dan pemeriksaan aliran masuk.", 40_000);
+
+        String arif = workshop.addMechanic("Arif Setiawan", "081200000811", "Mesin sepeda motor");
+        String bima = workshop.addMechanic("Bima Saputra", "081200000812", "Servis berkala mobil");
+        String rani = workshop.addMechanic("Rani Maharani", "081200000813", "Pengereman dan kelistrikan");
+
+        String done = workshop.createOrder("B4307UMC", "Servis berkala dan penggantian oli.", List.of("LYN-001", "LYN-002"));
+        workshop.assignMechanic(done, arif);
+        workshop.changeStatus(done, OrderStatus.DIPROSES);
+        workshop.changeStatus(done, OrderStatus.SELESAI);
+        billing.issueInvoice(done, new PercentageDiscountPolicy(10));
+
+        String cancelled = workshop.createOrder("B4303UMC", "Motor perlu diperiksa sebelum perjalanan.", List.of("LYN-002"));
+        workshop.changeStatus(cancelled, OrderStatus.DIBATALKAN);
+
+        String ready = workshop.createOrder("B6303UMC", "Pedal rem terasa bergetar.", List.of("LYN-003", "LYN-002"));
+        workshop.assignMechanic(ready, rani);
+        workshop.changeStatus(ready, OrderStatus.DIPROSES);
+        workshop.changeStatus(ready, OrderStatus.SELESAI);
+
+        String processing = workshop.createOrder("B6301UMC", "Getaran saat mesin dinyalakan.", List.of("LYN-004", "LYN-005"));
+        workshop.assignMechanic(processing, bima);
+        workshop.changeStatus(processing, OrderStatus.DIPROSES);
+
+        workshop.createOrder("B4306UMC", "Oli perlu diganti setelah pemakaian rutin.", List.of("LYN-001"));
     }
 }

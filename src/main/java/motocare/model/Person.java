@@ -7,7 +7,7 @@ public abstract class Person {
 
     protected Person(String id, String name, String phone) {
         if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("ID pelanggan wajib diisi.");
+            throw new IllegalArgumentException("ID wajib diisi.");
         }
         this.id = id.strip();
         setName(name);
