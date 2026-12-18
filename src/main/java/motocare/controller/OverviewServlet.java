@@ -2,7 +2,6 @@ package motocare.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -14,12 +13,12 @@ import motocare.service.CustomerService;
 import motocare.service.WorkshopService;
 
 @WebServlet("/overview")
-public class OverviewServlet extends HttpServlet {
+public class OverviewServlet extends AppServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        CustomerService customers = (CustomerService) getServletContext().getAttribute(CustomerService.class.getName());
-        WorkshopService workshop = (WorkshopService) getServletContext().getAttribute(WorkshopService.class.getName());
+        CustomerService customers = component(CustomerService.class);
+        WorkshopService workshop = component(WorkshopService.class);
         WorkshopService.OrderListing workshopOverview = workshop.findOrders(null, null);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEEE, d MMMM uuuu", Locale.forLanguageTag("id-ID"));
         request.setAttribute("section", "/overview");

@@ -2,7 +2,7 @@
 
 MotoCare adalah aplikasi web untuk operasional bengkel. Petugas dapat mengelola pelanggan dan kendaraan, menyiapkan katalog dan data mekanik, membuat order servis, menghitung biaya, menerbitkan invoice, serta menelusuri riwayat berdasarkan nomor polisi. Overview menampilkan aktivitas dari modul-modul tersebut.
 
-Saat pertama dibuka tersedia 8 pelanggan, 11 kendaraan, 5 layanan, 3 mekanik, 5 order, dan 1 invoice fiktif. Semua perubahan digunakan bersama selama aplikasi berjalan dan direset ke data awal saat restart atau redeploy. Demo dapat berjalan tanpa MySQL.
+Saat pertama dibuka tersedia 8 pelanggan, 11 kendaraan, 5 layanan, 3 mekanik, 5 order, dan 1 invoice fiktif. Bila MySQL tersambung, data tersebut disimpan ke database dan setiap perubahan tetap ada setelah restart. Tanpa MySQL, aplikasi tetap berjalan sebagai demo di memori yang direset saat restart atau redeploy. Lihat [Menyambungkan ke MySQL](#menyambungkan-ke-mysql).
 
 ## Buka dan jalankan di Apache NetBeans
 
@@ -38,34 +38,53 @@ Build menghasilkan `target/motocare.war`. Salin WAR ke `webapps` pada Tomcat 10.
 | Lokasi | Peran |
 | --- | --- |
 | `src/main/java/motocare/model/` | Hierarki `Person` dan `Vehicle`, model order dan invoice, serta validasi relasi di `AppData`. |
-| `src/main/java/motocare/controller/` | Servlet untuk navigasi, pemrosesan form, dan penerusan data ke JSP. |
+| `src/main/java/motocare/controller/` | Servlet turunan `AppServlet` untuk navigasi, pemrosesan form, penyimpanan, dan penerusan data ke JSP. |
 | `src/main/java/motocare/service/` | Pengelolaan pelanggan, katalog, order, riwayat, dan penagihan yang memakai satu `AppData`. |
-| `src/main/java/motocare/config/` | Inisialisasi data demo dan utilitas uji koneksi JDBC. |
-| `src/main/java/motocare/repository/` | Package untuk integrasi repository pada fase berikutnya. |
+| `src/main/java/motocare/config/` | Pemuatan data saat aplikasi dimulai, data contoh, dan koneksi JDBC. |
+| `src/main/java/motocare/repository/` | `AppDataRepository`, implementasi JDBC, dan `DataAccessException`. |
 | `src/main/webapp/WEB-INF/` | Halaman JSP dan komponen reusable dengan JSTL serta Expression Language. |
 | `src/main/webapp/assets/` | CSS, JavaScript vanilla, dan aset lokal. |
-| `database/` | Skrip inisialisasi schema dan template konfigurasi JDBC. |
+| `database/` | Skrip schema dan tabel MySQL serta template konfigurasi JDBC. |
 
 `Customer` mewarisi data identitas dari `Person`. `Motorcycle` dan `Car` mewarisi data kendaraan dari `Vehicle`; masing-masing mengimplementasikan `getDescription()`. Pendaftaran melalui `AppData.registerVehicle()` menjaga satu pemilik per kendaraan dan keunikan nomor polisi. Setter digunakan untuk nama dan telepon, sementara ID dan pemilik tetap sejak objek dibuat.
 
-## Uji koneksi MySQL opsional
+## Menyambungkan ke MySQL
 
-1. Jalankan server MySQL. Masuk melalui klien MySQL atau Workbench dengan akun yang dapat membuat schema. Jalankan isi `database/setup.sql` untuk membuat schema `motocare`.
-2. Salin template konfigurasi dan isi URL, nama user, serta kata sandi akun lokal yang punya akses ke schema `motocare`. File `database/mysql.properties` diabaikan oleh Git.
+Saat MySQL tersambung, aplikasi memuat seluruh data dari database ketika Tomcat dimulai dan menyimpan setiap perubahan ke database. Data tetap ada setelah restart atau redeploy. Bila MySQL belum dikonfigurasi atau tidak dapat dihubungi, aplikasi tetap berjalan dengan data demo di memori, dan banner di setiap halaman menampilkan alasannya.
+
+1. Jalankan server MySQL 8 atau MariaDB. Buka klien MySQL, Workbench, atau phpMyAdmin dengan akun yang dapat membuat schema, lalu jalankan seluruh isi `database/setup.sql`. Skrip ini membuat schema `motocare` beserta 8 tabelnya.
+2. Salin template konfigurasi ke folder resources, lalu isi URL, nama user, dan kata sandi akun lokal yang punya akses ke schema `motocare`. File ini ikut masuk ke WAR dan diabaikan oleh Git.
 
    ```powershell
-   Copy-Item database/mysql.properties.example database/mysql.properties
+   New-Item -ItemType Directory -Force src/main/resources
    ```
 
-3. Jalankan uji JDBC dari folder proyek. Gunakan Maven bawaan NetBeans dengan mengganti `mvn` menggunakan path pada bagian build bila diperlukan.
+   ```powershell
+   Copy-Item database/mysql.properties.example src/main/resources/mysql.properties
+   ```
+
+3. Opsional: cek koneksi dari folder proyek. Gunakan Maven bawaan NetBeans dengan mengganti `mvn` menggunakan path pada bagian build bila diperlukan.
 
    ```powershell
    mvn compile exec:java '-Dexec.mainClass=motocare.config.DatabaseConnection'
    ```
 
-4. Jika berhasil, program mencetak `Koneksi JDBC berhasil` beserta nama schema dan versi server. Untuk `Communications link failure`, periksa apakah MySQL berjalan serta apakah host dan port benar. Untuk `Access denied`, periksa akun, kata sandi, dan izin schema.
+   Jika berhasil, program mencetak `Koneksi JDBC berhasil` beserta nama schema dan versi server. Untuk `Communications link failure`, periksa apakah MySQL berjalan serta apakah host dan port benar. Untuk `Access denied`, periksa akun, kata sandi, dan izin schema.
+4. **Clean and Build**, lalu jalankan aplikasi. Saat tabel masih kosong, aplikasi mengisi data contoh lalu menyimpannya ke database. Sidebar menampilkan **MySQL · Penyimpanan permanen** dan banner hijau **Tersambung ke MySQL**.
 
-Pengujian fase ini memverifikasi pemuatan Connector/J dan kegagalan koneksi ketika port uji tidak memiliki server. Koneksi ke server MySQL aktif belum terverifikasi. Aplikasi web menggunakan penyimpanan demo di memori. Lihat [PROGRESS.md](PROGRESS.md) untuk hasil pengujian.
+Konfigurasi dapat diarahkan ke file lain dengan system property `-Dmotocare.db.config=<path>`, misalnya di **VM Options** Tomcat.
+
+### Cara kerja penyimpanan
+
+| Kelas | Peran |
+| --- | --- |
+| `AppDataRepository` | Interface dengan `save(AppData)` dan `load()`. |
+| `JdbcAppDataRepository` | Implementasi JDBC dengan `PreparedStatement`. `load()` membentuk kembali objek model dan relasinya. `save()` menulis seluruh data dalam satu transaksi (`commit`/`rollback`) memakai `INSERT ... ON DUPLICATE KEY UPDATE`. |
+| `DataAccessException` | Exception buatan sendiri yang membungkus `SQLException` dan `IOException`. |
+| `ApplicationSetup` | Memanggil `load()` saat aplikasi dimulai, mengisi data contoh bila database kosong, atau beralih ke mode memori bila database tidak tersedia. |
+| `AppServlet` | Kelas dasar servlet. `saveData()` dipanggil setelah setiap POST yang berhasil. Bila gagal, halaman menampilkan peringatan dan perubahan ikut tersimpan pada penyimpanan berikutnya yang berhasil. |
+
+Tabel `vehicles` menyimpan `Motorcycle` dan `Car` dalam satu tabel dengan kolom `type`. Tabel `invoice_lines` menyimpan salinan nama dan tarif layanan saat invoice terbit, sehingga invoice tidak berubah ketika katalog diedit.
 
 ## Aset antarmuka
 

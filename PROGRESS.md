@@ -13,19 +13,18 @@ Referensi visual yang tersedia adalah `docs/ui-references.jpg`. File `docs/keten
 - Daftar dan pencarian pelanggan berdasarkan ID atau nama, penambahan, pengeditan nama dan telepon, serta penonaktifan dengan konfirmasi.
 - Detail pelanggan dan kendaraan, form mobil dan sepeda motor, validasi nomor polisi lintas pemilik, serta penolakan pendaftaran untuk pelanggan nonaktif.
 - Tema biru responsif dengan komponen JSP yang dapat dipakai ulang, Bootstrap 5, dan ikon Lucide.
-- Connector/J, utilitas `DatabaseConnection`, konfigurasi lokal, inisialisasi schema `motocare`, dan package untuk repository.
+- Connector/J, `DatabaseConnection`, konfigurasi lokal, serta schema `motocare` dengan 8 tabel dan foreign key.
+- Penyimpanan permanen lewat `AppDataRepository` dan `JdbcAppDataRepository`: data dimuat saat aplikasi dimulai, disimpan setelah setiap perubahan dalam satu transaksi, dan data contoh diisi otomatis bila database kosong. Aplikasi beralih ke mode memori bila MySQL tidak tersedia.
+- Exception `DataAccessException` untuk kegagalan database dan peringatan di halaman bila penyimpanan gagal.
 - Katalog dengan form tambah dan edit layanan, serta direktori dan form pendaftaran mekanik.
 - Pembuatan order dari kendaraan pelanggan aktif, layanan tambahan dan penugasan mekanik saat menunggu, serta alur mulai, selesai, dan batal sesuai status.
 - Estimasi biaya dan diskon persentase, penerbitan satu invoice per order selesai, serta tampilan invoice untuk dicetak dari browser.
 - Riwayat dengan filter nomor polisi dan status, detail pengerjaan, serta tautan ke invoice terkait.
 
-## Dalam proses
-
-- Verifikasi koneksi ke server MySQL aktif. Pengujian lokal mencapai Connector/J dan mendapat penolakan koneksi saat port uji sengaja dibiarkan tanpa server.
-
 ## Belum dikerjakan
 
-- Tabel MySQL, repository JDBC, dan penyimpanan permanen seluruh data dijadwalkan untuk integrasi berikutnya.
+- `HistoryService`, atribut `finalStatus` pada `OrderStatus`, `Invoice.printSummary()`, dan penyesuaian nama method `BillingService` agar sesuai class diagram.
+- Revisi class diagram antarmuka pengguna dari Swing ke Servlet dan JSP.
 
 ## File Java
 
@@ -45,8 +44,12 @@ Referensi visual yang tersedia adalah `docs/ui-references.jpg`. File `docs/keten
 | `motocare.service` | `WorkshopService.java`, `BillingService.java` | Pengelolaan katalog, mekanik, order, riwayat, estimasi, dan penerbitan invoice. |
 | `motocare.service` | `DiscountPolicy.java`, `NoDiscountPolicy.java`, `PercentageDiscountPolicy.java` | Kebijakan diskon di estimasi dan penerbitan. |
 | `motocare.config` | `ApplicationSetup.java` | Membentuk satu penyimpanan demo bersama saat aplikasi dimuat. |
-| `motocare.config` | `DatabaseConnection.java` | Membaca konfigurasi lokal dan menyediakan uji koneksi JDBC terpisah. |
-| `motocare.repository` | `package-info.java` | Menyiapkan package repository untuk fase berikutnya. |
+| `motocare.config` | `DatabaseConnection.java` | Membaca `mysql.properties` dari classpath dan membuka koneksi JDBC. |
+| `motocare.repository` | `AppDataRepository.java` | Interface `save(AppData)` dan `load()`. |
+| `motocare.repository` | `JdbcAppDataRepository.java` | Query `PreparedStatement`, transaksi, serta pemetaan tabel ke objek model. |
+| `motocare.repository` | `DataAccessException.java` | Exception untuk kegagalan akses database. |
+| `motocare.controller` | `AppServlet.java` | Kelas dasar servlet dengan `saveData()` setelah perubahan berhasil. |
+| `motocare.service` | `IdSequence.java` | Melanjutkan nomor ID dari data yang sudah tersimpan. |
 
 ## Hasil pengujian Phase 1
 
@@ -82,6 +85,20 @@ Diuji 6 Desember 2026 di lingkungan yang sama dengan Phase 1. Build Maven mengom
 | Tampilan dan regresi | Lulus. Halaman diuji di desktop 1440 px dan ponsel 390 px. Navigasi berfungsi dan pengujian ulang pelanggan, kendaraan, serta statistik Overview lulus. |
 | Redeploy | Lulus. Lima order dan satu invoice contoh kembali setelah redeploy. Invoice uji mendapat HTTP 404. |
 
-## Penyimpanan sementara
+## Hasil pengujian JDBC
 
-Aplikasi membuat 8 pelanggan, 11 kendaraan, 5 layanan, 3 mekanik, 5 order, dan 1 invoice fiktif ketika konteks Tomcat dimulai. Data tersimpan di memori proses dan dipakai bersama oleh pengguna pada instance yang sama. Restart atau redeploy menghapus perubahan demo dan memuat ulang data contoh.
+Diuji 18 Desember 2026 dengan JDK 17.0.19, Maven bawaan NetBeans, Tomcat 11.0.29, dan MariaDB 12.2.2 sebagai server uji terpisah di port 3307. Connector/J yang dipakai adalah versi 9.7.0. Pengujian belum dilakukan pada MySQL 8 atau Tomcat 10.1.
+
+| Skenario | Hasil aktual |
+| --- | --- |
+| `setup.sql` | Lulus. Schema `motocare` dan 8 tabel terbentuk. |
+| `DatabaseConnection.main` | Lulus. Mencetak `Koneksi JDBC berhasil. Database: motocare (12.2.2-MariaDB)`. |
+| Database kosong | Lulus. Saat Tomcat dimulai, data contoh tersimpan: 8 pelanggan, 11 kendaraan, 3 mekanik, 5 layanan, 5 order, dan 1 invoice. |
+| Perubahan lewat aplikasi | Lulus. Pelanggan `PLG-0009`, sepeda motor `D9090UJI`, mekanik dan layanan tambahan untuk `ORD-0005`, status Diproses, serta `INV-0002` dengan diskon 10% tercatat di tabel. |
+| Restart Tomcat | Lulus. Overview menampilkan 9 pelanggan dan 12 kendaraan. Pelanggan berikutnya mendapat `PLG-0010`. |
+| Database mati saat aplikasi berjalan | Lulus. Edit tarif menampilkan peringatan gagal simpan tanpa pesan sukses. Setelah database hidup, penyimpanan berikutnya ikut menulis tarif tersebut. Rincian `INV-0001` dan `INV-0002` tetap memakai tarif lama. |
+| Aplikasi dimulai tanpa database | Lulus. Aplikasi berjalan dengan data demo, sidebar menampilkan Mode demo, dan banner menampilkan `Communications link failure`. |
+
+## Mode penyimpanan
+
+Dengan MySQL, data dimuat dari database saat konteks Tomcat dimulai dan disimpan setelah setiap perubahan. Data contoh berisi 8 pelanggan, 11 kendaraan, 5 layanan, 3 mekanik, 5 order, dan 1 invoice fiktif, dan hanya diisi ketika semua tabel kosong. Tanpa MySQL, data contoh dibuat di memori proses, sehingga restart atau redeploy menghapus perubahan.

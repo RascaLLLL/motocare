@@ -1,12 +1,17 @@
 <%@ tag pageEncoding="UTF-8" trimDirectiveWhitespaces="true" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
+<c:if test="${param.simpan eq 'gagal'}">
+    <div class="feedback feedback-error" role="alert">
+        <ui:icon name="triangle-alert"/><span>Perubahan sudah berlaku di aplikasi, tetapi gagal disimpan ke MySQL. Periksa koneksi database; perubahan ini ikut tersimpan pada penyimpanan berikutnya yang berhasil.</span>
+    </div>
+</c:if>
 <c:if test="${not empty errorMessage}">
     <div class="feedback feedback-error" role="alert">
         <ui:icon name="triangle-alert"/><span><c:out value="${errorMessage}"/></span>
     </div>
 </c:if>
-<c:if test="${empty errorMessage}">
+<c:if test="${empty errorMessage and param.simpan ne 'gagal'}">
     <c:choose>
         <c:when test="${param.hasil eq 'pelanggan-baru'}"><c:set var="message" value="Pelanggan berhasil ditambahkan."/></c:when>
         <c:when test="${param.hasil eq 'pelanggan-diubah'}"><c:set var="message" value="Data pelanggan berhasil diperbarui."/></c:when>

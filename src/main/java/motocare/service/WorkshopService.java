@@ -18,11 +18,13 @@ import motocare.model.Vehicle;
 public class WorkshopService {
     static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("d MMM uuuu, HH:mm", Locale.forLanguageTag("id-ID"));
     private final AppData data;
-    private int nextOrder = 1;
-    private int nextMechanic = 1;
+    private int nextOrder;
+    private int nextMechanic;
 
     public WorkshopService(AppData data) {
         this.data = data;
+        this.nextOrder = IdSequence.next("ORD-", data.getOrders().stream().map(ServiceOrder::getOrderId).toList());
+        this.nextMechanic = IdSequence.next("MEK-", data.getMechanics().stream().map(Mechanic::getId).toList());
     }
 
     public List<ServiceView> getCatalog() {

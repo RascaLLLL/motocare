@@ -3,3 +3,4 @@
 /nb-configuration.xml
 /nbactions-*.xml
 /database/mysql.properties
+/src/main/resources/mysql.properties

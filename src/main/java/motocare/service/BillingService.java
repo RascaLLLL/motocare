@@ -14,11 +14,12 @@ import motocare.service.WorkshopService.OrderView;
 public class BillingService {
     private final AppData data;
     private final WorkshopService workshop;
-    private int nextInvoice = 1;
+    private int nextInvoice;
 
     public BillingService(AppData data, WorkshopService workshop) {
         this.data = data;
         this.workshop = workshop;
+        this.nextInvoice = IdSequence.next("INV-", data.getInvoices().stream().map(Invoice::getInvoiceId).toList());
     }
 
     public Estimate estimate(String orderId, DiscountPolicy policy) {

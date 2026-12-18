@@ -2,7 +2,6 @@ package motocare.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -12,12 +11,12 @@ import motocare.service.CustomerService;
 import motocare.service.CustomerService.CustomerView;
 
 @WebServlet("/pelanggan/*")
-public class CustomerServlet extends HttpServlet {
+public class CustomerServlet extends AppServlet {
     private CustomerService service;
 
     @Override
     public void init() {
-        service = (CustomerService) getServletContext().getAttribute(CustomerService.class.getName());
+        service = component(CustomerService.class);
     }
 
     @Override
@@ -63,8 +62,7 @@ public class CustomerServlet extends HttpServlet {
                     return;
                 }
             }
-            response.setStatus(HttpServletResponse.SC_SEE_OTHER);
-            response.setHeader("Location", request.getContextPath() + "/pelanggan/detail?id=" + id + "&hasil=" + result);
+            saveAndRedirect(request, response, "/pelanggan/detail?id=" + id + "&hasil=" + result);
         } catch (IllegalArgumentException exception) {
             request.setAttribute("errorMessage", exception.getMessage());
             request.setAttribute("submitted", true);

@@ -13,7 +13,7 @@ import motocare.model.Vehicle;
 
 public class CustomerService {
     private final AppData data;
-    private int nextCustomerNumber = 1;
+    private int nextCustomerNumber;
 
     public CustomerService() {
         this(new AppData());
@@ -21,6 +21,7 @@ public class CustomerService {
 
     public CustomerService(AppData data) {
         this.data = data;
+        this.nextCustomerNumber = IdSequence.next("PLG-", data.getCustomers().stream().map(Customer::getId).toList());
     }
 
     public CustomerView addCustomer(String name, String phone) {

@@ -12,7 +12,7 @@
     <ui:feedback/>
     <article class="panel invoice-sheet" aria-labelledby="invoice-number">
         <header class="invoice-sheet-header">
-            <div class="invoice-brand"><span class="brand-mark"><ui:icon name="wrench"/></span><div><strong>MotoCare</strong><span>Tagihan servis · Data demo</span></div></div>
+            <div class="invoice-brand"><span class="brand-mark"><ui:icon name="wrench"/></span><div><strong>MotoCare</strong><span>Tagihan servis${applicationScope.storageMode eq 'database' ? '' : ' · Data demo'}</span></div></div>
             <div class="invoice-reference"><h2 id="invoice-number"><c:out value="${invoice.id()}"/></h2><span>Diterbitkan <c:out value="${invoice.createdAt()}"/> WIB</span></div>
         </header>
         <dl class="order-facts invoice-facts">

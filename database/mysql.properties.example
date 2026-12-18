@@ -1,3 +1,5 @@
+# Salin ke src/main/resources/mysql.properties lalu isi sesuai server lokal.
+# Untuk XAMPP atau MariaDB tanpa kata sandi, kosongkan nilai password.
 url=jdbc:mysql://127.0.0.1:3306/motocare?connectTimeout=5000&socketTimeout=5000
 user=GANTI_DENGAN_USER_LOKAL
 password=GANTI_DENGAN_PASSWORD_LOKAL

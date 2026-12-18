@@ -16,6 +16,9 @@
     </nav>
     <div class="side-footer">
         <span class="side-footer-icon"><ui:icon name="database"/></span>
-        <span><strong>Mode demo</strong><small>Penyimpanan sementara</small></span>
+        <c:choose>
+            <c:when test="${applicationScope.storageMode eq 'database'}"><span><strong>MySQL</strong><small>Penyimpanan permanen</small></span></c:when>
+            <c:otherwise><span><strong>Mode demo</strong><small>Penyimpanan sementara</small></span></c:otherwise>
+        </c:choose>
     </div>
 </aside>

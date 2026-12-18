@@ -97,6 +97,8 @@ h3 { margin: 0 0 .35rem; font-size: .94rem; }
 .demo-banner { border: 1px solid #dce6fa; background: #edf3ff; color: #435777; }
 .demo-banner p { margin: 0; }
 .demo-banner strong { margin-right: .18rem; color: #254b97; }
+.demo-banner-database { border-color: #c7e8d8; background: #eef9f2; color: #2f5a45; }
+.demo-banner-database strong, .demo-banner-database .demo-icon { color: #166542; }
 .demo-icon, .feedback > .icon { color: #315fbd; }
 .demo-icon .icon, .feedback > .icon { width: 1rem; height: 1rem; vertical-align: -.15em; }
 .feedback-success { border: 1px solid #c7e8d8; background: #eef9f2; color: #166542; }

@@ -1,11 +1,19 @@
 package motocare.config;
 
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
+import java.sql.Driver;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Collections;
 import java.util.List;
 import motocare.model.AppData;
 import motocare.model.OrderStatus;
+import motocare.repository.AppDataRepository;
+import motocare.repository.DataAccessException;
+import motocare.repository.JdbcAppDataRepository;
 import motocare.service.BillingService;
 import motocare.service.CustomerService;
 import motocare.service.PercentageDiscountPolicy;
@@ -13,13 +21,82 @@ import motocare.service.WorkshopService;
 
 @WebListener
 public class ApplicationSetup implements ServletContextListener {
+    /** Atribut aplikasi: {@code "database"} bila tersambung MySQL, {@code "memory"} bila memakai data demo. */
+    public static final String STORAGE_MODE = "storageMode";
+    /** Atribut aplikasi berisi alasan aplikasi memakai mode memori. */
+    public static final String STORAGE_MESSAGE = "storageMessage";
+
     @Override
     public void contextInitialized(ServletContextEvent event) {
-        AppData data = new AppData();
+        ServletContext context = event.getServletContext();
+        AppDataRepository repository = new JdbcAppDataRepository();
+        AppData data;
+        try {
+            data = repository.load();
+            context.setAttribute(STORAGE_MODE, "database");
+        } catch (DataAccessException exception) {
+            context.log("MySQL tidak tersedia, MotoCare memakai data demo di memori. " + exception.getMessage(), exception);
+            data = new AppData();
+            repository = null;
+            context.setAttribute(STORAGE_MODE, "memory");
+            context.setAttribute(STORAGE_MESSAGE, exception.getMessage());
+        }
+
         CustomerService service = new CustomerService(data);
         WorkshopService workshop = new WorkshopService(data);
         BillingService billing = new BillingService(data, workshop);
 
+        if (isEmpty(data)) {
+            addExamples(service, workshop, billing);
+            if (repository != null) {
+                try {
+                    repository.save(data);
+                    context.log("Database MotoCare masih kosong, data contoh telah disimpan.");
+                } catch (DataAccessException exception) {
+                    context.log("Data contoh gagal disimpan ke MySQL. " + exception.getMessage(), exception);
+                    repository = null;
+                    context.setAttribute(STORAGE_MODE, "memory");
+                    context.setAttribute(STORAGE_MESSAGE, exception.getMessage());
+                }
+            }
+        }
+
+        context.setAttribute(AppData.class.getName(), data);
+        if (repository != null) {
+            context.setAttribute(AppDataRepository.class.getName(), repository);
+        }
+        context.setAttribute(CustomerService.class.getName(), service);
+        context.setAttribute(WorkshopService.class.getName(), workshop);
+        context.setAttribute(BillingService.class.getName(), billing);
+    }
+
+    @Override
+    public void contextDestroyed(ServletContextEvent event) {
+        // Melepas driver JDBC milik aplikasi ini agar Tomcat tidak menahan class loader lama saat redeploy.
+        ClassLoader loader = getClass().getClassLoader();
+        for (Driver driver : Collections.list(DriverManager.getDrivers())) {
+            if (driver.getClass().getClassLoader() == loader) {
+                try {
+                    DriverManager.deregisterDriver(driver);
+                } catch (SQLException exception) {
+                    event.getServletContext().log("Driver JDBC gagal dilepas.", exception);
+                }
+            }
+        }
+        try {
+            Class.forName("com.mysql.cj.jdbc.AbandonedConnectionCleanupThread", false, loader)
+                    .getMethod("checkedShutdown").invoke(null);
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            // Connector/J belum dimuat atau versinya tidak menyediakan thread pembersih.
+        }
+    }
+
+    private static boolean isEmpty(AppData data) {
+        return data.getCustomers().isEmpty() && data.getMechanics().isEmpty() && data.getServiceItems().isEmpty()
+                && data.getOrders().isEmpty() && data.getInvoices().isEmpty();
+    }
+
+    private void addExamples(CustomerService service, WorkshopService workshop, BillingService billing) {
         String nabila = service.addCustomer("Nabila Putri", "081200000801").id();
         String dwi = service.addCustomer("Dwi Mahendra", "081200000802").id();
         String cindy = service.addCustomer("Cindy Lestari", "081200000803").id();
@@ -43,10 +120,6 @@ public class ApplicationSetup implements ServletContextListener {
         service.deactivateCustomer(sari);
 
         addWorkshopExamples(workshop, billing);
-
-        event.getServletContext().setAttribute(CustomerService.class.getName(), service);
-        event.getServletContext().setAttribute(WorkshopService.class.getName(), workshop);
-        event.getServletContext().setAttribute(BillingService.class.getName(), billing);
     }
 
     private void addWorkshopExamples(WorkshopService workshop, BillingService billing) {

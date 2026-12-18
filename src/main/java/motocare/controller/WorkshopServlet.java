@@ -2,7 +2,6 @@ package motocare.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -17,14 +16,14 @@ import motocare.service.WorkshopService;
 import motocare.service.WorkshopService.OrderView;
 
 @WebServlet({"/layanan/*", "/invoice/*", "/riwayat"})
-public class WorkshopServlet extends HttpServlet {
+public class WorkshopServlet extends AppServlet {
     private WorkshopService workshop;
     private BillingService billing;
 
     @Override
     public void init() {
-        workshop = (WorkshopService) getServletContext().getAttribute(WorkshopService.class.getName());
-        billing = (BillingService) getServletContext().getAttribute(BillingService.class.getName());
+        workshop = component(WorkshopService.class);
+        billing = component(BillingService.class);
     }
 
     @Override
@@ -84,8 +83,7 @@ public class WorkshopServlet extends HttpServlet {
                     return;
                 }
             }
-            response.setStatus(HttpServletResponse.SC_SEE_OTHER);
-            response.setHeader("Location", request.getContextPath() + destination);
+            saveAndRedirect(request, response, destination);
         } catch (IllegalArgumentException exception) {
             setFormError(request, response, exception);
             String form = switch (route) {

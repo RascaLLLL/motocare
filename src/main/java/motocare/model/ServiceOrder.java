@@ -12,10 +12,15 @@ public class ServiceOrder {
     private final List<ServiceItem> services = new ArrayList<>();
     private final String complaint;
     private OrderStatus status = OrderStatus.MENUNGGU;
-    private final LocalDateTime createdAt = LocalDateTime.now(ZoneId.of("Asia/Jakarta"));
+    private final LocalDateTime createdAt;
 
     public ServiceOrder(String orderId, Vehicle vehicle, String complaint, List<ServiceItem> services) {
-        if (orderId == null || orderId.isBlank() || vehicle == null) {
+        this(orderId, vehicle, complaint, services, LocalDateTime.now(ZoneId.of("Asia/Jakarta")));
+    }
+
+    private ServiceOrder(String orderId, Vehicle vehicle, String complaint, List<ServiceItem> services,
+            LocalDateTime createdAt) {
+        if (orderId == null || orderId.isBlank() || vehicle == null || createdAt == null) {
             throw new IllegalArgumentException("ID order dan kendaraan wajib tersedia.");
         }
         if (!vehicle.getOwner().isActive()) {
@@ -30,7 +35,26 @@ public class ServiceOrder {
         this.orderId = orderId.strip();
         this.vehicle = vehicle;
         this.complaint = complaint.strip();
+        this.createdAt = createdAt;
         services.forEach(this::addService);
+    }
+
+    /**
+     * Membentuk kembali order yang sudah tersimpan di database, lengkap dengan mekanik, status, dan waktu
+     * pembuatannya. Transisi status tidak diulang karena status tersebut sudah sah ketika disimpan.
+     */
+    public static ServiceOrder restore(String orderId, Vehicle vehicle, String complaint, List<ServiceItem> services,
+            Mechanic mechanic, OrderStatus status, LocalDateTime createdAt) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status order wajib tersedia.");
+        }
+        if (status != OrderStatus.MENUNGGU && status != OrderStatus.DIBATALKAN && mechanic == null) {
+            throw new IllegalArgumentException("Order yang sudah diproses wajib memiliki mekanik.");
+        }
+        ServiceOrder order = new ServiceOrder(orderId, vehicle, complaint, services, createdAt);
+        order.mechanic = mechanic;
+        order.status = status;
+        return order;
     }
 
     public void addService(ServiceItem item) {
