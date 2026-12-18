@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import java.util.NoSuchElementException;
+import motocare.model.Invoice;
 import motocare.model.OrderStatus;
 import motocare.service.BillingService;
 import motocare.service.DiscountPolicy;
@@ -75,8 +76,9 @@ public class WorkshopServlet extends AppServlet {
                     return;
                 }
                 case "/invoice/terbitkan" -> {
-                    String invoiceId = billing.issueInvoice(id, discountPolicy(request));
-                    destination = "/invoice/detail?id=" + invoiceId + "&hasil=invoice-baru";
+                    Invoice invoice = billing.withDiscountPolicy(discountPolicy(request)).issueInvoice(id);
+                    log("Invoice diterbitkan:\n" + invoice.printSummary());
+                    destination = "/invoice/detail?id=" + invoice.getInvoiceId() + "&hasil=invoice-baru";
                 }
                 default -> {
                     response.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -204,7 +206,7 @@ public class WorkshopServlet extends AppServlet {
     private void showEstimate(HttpServletRequest request, HttpServletResponse response, String id) {
         try {
             DiscountPolicy policy = discountPolicy(request);
-            BillingService.Estimate estimate = billing.estimate(id, policy);
+            BillingService.Estimate estimate = billing.withDiscountPolicy(policy).estimate(id);
             request.setAttribute("estimate", estimate);
             request.setAttribute("order", estimate.order());
         } catch (IllegalArgumentException exception) {

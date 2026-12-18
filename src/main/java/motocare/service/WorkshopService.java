@@ -1,8 +1,6 @@
 package motocare.service;
 
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.NoSuchElementException;
@@ -18,11 +16,13 @@ import motocare.model.Vehicle;
 public class WorkshopService {
     static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("d MMM uuuu, HH:mm", Locale.forLanguageTag("id-ID"));
     private final AppData data;
+    private final HistoryService history;
     private int nextOrder;
     private int nextMechanic;
 
     public WorkshopService(AppData data) {
         this.data = data;
+        this.history = new HistoryService(data);
         this.nextOrder = IdSequence.next("ORD-", data.getOrders().stream().map(ServiceOrder::getOrderId).toList());
         this.nextMechanic = IdSequence.next("MEK-", data.getMechanics().stream().map(Mechanic::getId).toList());
     }
@@ -121,24 +121,17 @@ public class WorkshopService {
         }
     }
 
+    /** Daftar order untuk halaman order dan riwayat. Penelusuran dan hitungan status memakai HistoryService. */
     public OrderListing findOrders(String plate, OrderStatus status) {
         synchronized (data) {
-            String normalized = Vehicle.normalizePlateNumber(plate);
-            List<ServiceOrder> newestFirst = new ArrayList<>(data.getOrders());
-            Collections.reverse(newestFirst);
-            List<ServiceOrder> matches = newestFirst.stream()
-                    .filter(item -> normalized.isEmpty() || item.getVehicle().getPlateNumber().equals(normalized))
-                    .toList();
-            List<OrderView> rows = matches.stream().filter(item -> status == null || item.getStatus() == status)
+            List<OrderView> rows = history.findOrdersByPlate(plate).stream()
+                    .filter(item -> status == null || item.getStatus() == status)
                     .map(this::orderView).toList();
-            StatusCounts counts = new StatusCounts(count(matches, OrderStatus.MENUNGGU), count(matches, OrderStatus.DIPROSES),
-                    count(matches, OrderStatus.SELESAI), count(matches, OrderStatus.DIBATALKAN));
+            StatusCounts counts = new StatusCounts(history.countByStatus(plate, OrderStatus.MENUNGGU),
+                    history.countByStatus(plate, OrderStatus.DIPROSES), history.countByStatus(plate, OrderStatus.SELESAI),
+                    history.countByStatus(plate, OrderStatus.DIBATALKAN));
             return new OrderListing(rows, counts);
         }
-    }
-
-    private long count(List<ServiceOrder> orders, OrderStatus status) {
-        return orders.stream().filter(item -> item.getStatus() == status).count();
     }
 
     ServiceOrder findOrder(String id) {

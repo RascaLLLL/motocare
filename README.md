@@ -39,7 +39,7 @@ Build menghasilkan `target/motocare.war`. Salin WAR ke `webapps` pada Tomcat 10.
 | --- | --- |
 | `src/main/java/motocare/model/` | Hierarki `Person` dan `Vehicle`, model order dan invoice, serta validasi relasi di `AppData`. |
 | `src/main/java/motocare/controller/` | Servlet turunan `AppServlet` untuk navigasi, pemrosesan form, penyimpanan, dan penerusan data ke JSP. |
-| `src/main/java/motocare/service/` | Pengelolaan pelanggan, katalog, order, riwayat, dan penagihan yang memakai satu `AppData`. |
+| `src/main/java/motocare/service/` | Pengelolaan pelanggan, katalog, dan order (`CustomerService`, `WorkshopService`), riwayat (`HistoryService`), serta penagihan dengan kebijakan diskon (`BillingService`, `DiscountPolicy`). Semua memakai satu `AppData`. |
 | `src/main/java/motocare/config/` | Pemuatan data saat aplikasi dimulai, data contoh, dan koneksi JDBC. |
 | `src/main/java/motocare/repository/` | `AppDataRepository`, implementasi JDBC, dan `DataAccessException`. |
 | `src/main/webapp/WEB-INF/` | Halaman JSP dan komponen reusable dengan JSTL serta Expression Language. |

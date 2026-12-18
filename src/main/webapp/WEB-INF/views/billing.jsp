@@ -16,7 +16,7 @@
                         <div class="form-inline-actions">
                             <select class="form-select" id="estimate-order" name="id" required>
                                 <option value="">Pilih order</option>
-                                <c:forEach var="order" items="${estimateOrders}"><option value="${order.id()}"><c:out value="${order.id()}"/> · <c:out value="${order.plate()}"/> · ${order.status().label}</option></c:forEach>
+                                <c:forEach var="order" items="${estimateOrders}"><option value="${order.id()}"><c:out value="${order.id()}"/> · <c:out value="${order.plate()}"/> · ${order.status().deskripsi}</option></c:forEach>
                             </select>
                             <button type="submit" class="btn btn-primary">Buka estimasi<ui:icon name="arrow-right"/></button>
                         </div>

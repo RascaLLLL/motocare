@@ -80,6 +80,9 @@ public class ServiceOrder {
         if (status == OrderStatus.MENUNGGU && next == OrderStatus.DIPROSES && mechanic == null) {
             throw new IllegalArgumentException("Tetapkan mekanik sebelum memulai pengerjaan.");
         }
+        if (status.isFinalStatus()) {
+            throw new IllegalArgumentException("Order berstatus " + status.getDeskripsi() + " tidak dapat diubah lagi.");
+        }
         boolean allowed = switch (status) {
             case MENUNGGU -> next == OrderStatus.DIPROSES || next == OrderStatus.DIBATALKAN;
             case DIPROSES -> next == OrderStatus.SELESAI;

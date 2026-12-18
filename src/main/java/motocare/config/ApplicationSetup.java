@@ -137,7 +137,7 @@ public class ApplicationSetup implements ServletContextListener {
         workshop.assignMechanic(done, arif);
         workshop.changeStatus(done, OrderStatus.DIPROSES);
         workshop.changeStatus(done, OrderStatus.SELESAI);
-        billing.issueInvoice(done, new PercentageDiscountPolicy(10));
+        billing.withDiscountPolicy(new PercentageDiscountPolicy(10)).issueInvoice(done);
 
         String cancelled = workshop.createOrder("B4303UMC", "Motor perlu diperiksa sebelum perjalanan.", List.of("LYN-002"));
         workshop.changeStatus(cancelled, OrderStatus.DIBATALKAN);

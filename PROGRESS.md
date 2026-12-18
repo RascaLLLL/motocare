@@ -21,10 +21,11 @@ Referensi visual yang tersedia adalah `docs/ui-references.jpg`. File `docs/keten
 - Estimasi biaya dan diskon persentase, penerbitan satu invoice per order selesai, serta tampilan invoice untuk dicetak dari browser.
 - Riwayat dengan filter nomor polisi dan status, detail pengerjaan, serta tautan ke invoice terkait.
 
+- Penyesuaian class diagram: `HistoryService` (`findOrdersByPlate`, `countByStatus`), `OrderStatus` dengan `deskripsi` dan `finalStatus`, `Invoice.printSummary()`, serta `BillingService` dengan field `discountPolicy`, `estimateTotal()`, dan `createInvoice()`.
+
 ## Belum dikerjakan
 
-- `HistoryService`, atribut `finalStatus` pada `OrderStatus`, `Invoice.printSummary()`, dan penyesuaian nama method `BillingService` agar sesuai class diagram.
-- Revisi class diagram antarmuka pengguna dari Swing ke Servlet dan JSP.
+- Revisi class diagram: `JdbcAppDataRepository` menggantikan `FileAppDataRepository`, tambahan `CustomerService`, `WorkshopService`, dan `DataAccessException`, serta antarmuka pengguna dari Swing ke Servlet dan JSP.
 
 ## File Java
 
@@ -41,7 +42,7 @@ Referensi visual yang tersedia adalah `docs/ui-references.jpg`. File `docs/keten
 | `motocare.controller` | `OverviewServlet.java` | Ringkasan pelanggan, kendaraan, dan order terbaru. |
 | `motocare.controller` | `WorkshopServlet.java`, `FormTokenFilter.java` | Rute modul bengkel serta token formulir bersama. |
 | `motocare.model` | `Mechanic.java`, `ServiceItem.java`, `OrderStatus.java`, `ServiceOrder.java`, `Invoice.java` | Model katalog, penugasan, transisi order, dan salinan rincian invoice. |
-| `motocare.service` | `WorkshopService.java`, `BillingService.java` | Pengelolaan katalog, mekanik, order, riwayat, estimasi, dan penerbitan invoice. |
+| `motocare.service` | `WorkshopService.java`, `BillingService.java` | Pengelolaan katalog, mekanik, dan order, serta estimasi dan penerbitan invoice. `BillingService` memegang satu `DiscountPolicy`; `withDiscountPolicy()` membuat salinan dengan kebijakan lain. |
 | `motocare.service` | `DiscountPolicy.java`, `NoDiscountPolicy.java`, `PercentageDiscountPolicy.java` | Kebijakan diskon di estimasi dan penerbitan. |
 | `motocare.config` | `ApplicationSetup.java` | Membentuk satu penyimpanan demo bersama saat aplikasi dimuat. |
 | `motocare.config` | `DatabaseConnection.java` | Membaca `mysql.properties` dari classpath dan membuka koneksi JDBC. |
@@ -50,6 +51,7 @@ Referensi visual yang tersedia adalah `docs/ui-references.jpg`. File `docs/keten
 | `motocare.repository` | `DataAccessException.java` | Exception untuk kegagalan akses database. |
 | `motocare.controller` | `AppServlet.java` | Kelas dasar servlet dengan `saveData()` setelah perubahan berhasil. |
 | `motocare.service` | `IdSequence.java` | Melanjutkan nomor ID dari data yang sudah tersimpan. |
+| `motocare.service` | `HistoryService.java` | Penelusuran order per nomor polisi dan jumlah order per status. Dipakai daftar order, riwayat, dan Overview. |
 
 ## Hasil pengujian Phase 1
 
@@ -98,6 +100,17 @@ Diuji 18 Desember 2026 dengan JDK 17.0.19, Maven bawaan NetBeans, Tomcat 11.0.29
 | Restart Tomcat | Lulus. Overview menampilkan 9 pelanggan dan 12 kendaraan. Pelanggan berikutnya mendapat `PLG-0010`. |
 | Database mati saat aplikasi berjalan | Lulus. Edit tarif menampilkan peringatan gagal simpan tanpa pesan sukses. Setelah database hidup, penyimpanan berikutnya ikut menulis tarif tersebut. Rincian `INV-0001` dan `INV-0002` tetap memakai tarif lama. |
 | Aplikasi dimulai tanpa database | Lulus. Aplikasi berjalan dengan data demo, sidebar menampilkan Mode demo, dan banner menampilkan `Communications link failure`. |
+
+## Hasil pengujian penyesuaian class diagram
+
+Diuji 18 Desember 2026 dengan program pemeriksa terhadap kelas hasil build, lalu melalui aplikasi di Tomcat 11.0.29 dan MariaDB 12.2.2 uji.
+
+| Skenario | Hasil aktual |
+| --- | --- |
+| `OrderStatus` | Lulus. `SELESAI` dan `DIBATALKAN` bernilai final. Perubahan status order yang dibatalkan ditolak dengan pesan `Order berstatus Dibatalkan tidak dapat diubah lagi.` Label status di tabel, filter, dan pilihan order memakai `getDeskripsi()`. |
+| `HistoryService` | Lulus. `b 1 abc` menemukan order plat `B1ABC` dari yang terbaru. Plat kosong mengembalikan semua order. `countByStatus` benar untuk semua order dan per plat. Riwayat `b 4307 umc` menampilkan `ORD-0001` dengan hitungan Selesai 1. |
+| `BillingService` | Lulus. `estimateTotal` memberi 185.001 tanpa diskon dan 166.501 dengan diskon 10%. `createInvoice` menolak order yang belum selesai dan invoice ganda. Penerbitan lewat web menghasilkan `INV-0003` dengan diskon 20% (Rp125.000 menjadi Rp100.000). |
+| `Invoice.printSummary()` | Lulus. Ringkasan teks berisi identitas, rincian layanan, subtotal, diskon, dan total, dan dicatat ke log Tomcat saat invoice terbit. |
 
 ## Mode penyimpanan
 

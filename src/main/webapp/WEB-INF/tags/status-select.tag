@@ -4,6 +4,6 @@
 <select class="form-select" id="order-status-filter" name="status">
     <option value="">Semua status</option>
     <c:forEach var="option" items="${statuses}">
-        <option value="${option.name()}" ${statusQuery eq option.name() ? 'selected' : ''}>${option.label}</option>
+        <option value="${option.name()}" ${statusQuery eq option.name() ? 'selected' : ''}>${option.deskripsi}</option>
     </c:forEach>
 </select>

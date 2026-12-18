@@ -11,39 +11,77 @@ import motocare.model.OrderStatus;
 import motocare.model.ServiceOrder;
 import motocare.service.WorkshopService.OrderView;
 
+/**
+ * Menghitung biaya order dan menerbitkan invoice memakai satu {@link DiscountPolicy}.
+ *
+ * <p>Objek ini tidak diubah setelah dibuat. Untuk kebijakan diskon lain gunakan
+ * {@link #withDiscountPolicy(DiscountPolicy)}, sehingga aman dipakai bersama oleh banyak permintaan web.
+ */
 public class BillingService {
+    private final DiscountPolicy discountPolicy;
     private final AppData data;
     private final WorkshopService workshop;
-    private int nextInvoice;
 
     public BillingService(AppData data, WorkshopService workshop) {
+        this(data, workshop, new NoDiscountPolicy());
+    }
+
+    public BillingService(AppData data, WorkshopService workshop, DiscountPolicy discountPolicy) {
+        if (data == null || workshop == null || discountPolicy == null) {
+            throw new IllegalArgumentException("Data, layanan bengkel, dan kebijakan diskon wajib tersedia.");
+        }
         this.data = data;
         this.workshop = workshop;
-        this.nextInvoice = IdSequence.next("INV-", data.getInvoices().stream().map(Invoice::getInvoiceId).toList());
+        this.discountPolicy = discountPolicy;
     }
 
-    public Estimate estimate(String orderId, DiscountPolicy policy) {
-        synchronized (data) {
-            ServiceOrder order = workshop.findOrder(orderId);
-            long subtotal = order.calculateSubtotal();
-            long discount = policy.calculateDiscount(subtotal);
-            return new Estimate(workshop.orderView(order), subtotal, discount, subtotal - discount);
-        }
+    /** Membuat BillingService yang memakai data yang sama dengan kebijakan diskon berbeda. */
+    public BillingService withDiscountPolicy(DiscountPolicy policy) {
+        return new BillingService(data, workshop, policy);
     }
 
-    public String issueInvoice(String orderId, DiscountPolicy policy) {
+    public DiscountPolicy getDiscountPolicy() {
+        return discountPolicy;
+    }
+
+    /** Total yang harus dibayar: subtotal layanan dikurangi diskon dari kebijakan yang dipakai. */
+    public long estimateTotal(ServiceOrder order) {
+        long subtotal = order.calculateSubtotal();
+        return subtotal - discountPolicy.calculateDiscount(subtotal);
+    }
+
+    /** Menerbitkan invoice untuk order selesai dan mendaftarkannya ke {@link AppData}. */
+    public Invoice createInvoice(String invoiceId, ServiceOrder order) {
         synchronized (data) {
-            ServiceOrder order = workshop.findOrder(orderId);
             if (order.getStatus() != OrderStatus.SELESAI) {
                 throw new IllegalArgumentException("Invoice hanya dapat diterbitkan untuk order selesai.");
             }
             if (data.getInvoices().stream().anyMatch(item -> item.getOrder() == order)) {
                 throw new IllegalArgumentException("Invoice untuk order ini sudah diterbitkan.");
             }
-            String id = String.format(Locale.ROOT, "INV-%04d", nextInvoice);
-            data.addInvoice(new Invoice(id, order, policy.calculateDiscount(order.calculateSubtotal())));
-            nextInvoice++;
-            return id;
+            Invoice invoice = new Invoice(invoiceId, order, discountPolicy.calculateDiscount(order.calculateSubtotal()));
+            data.addInvoice(invoice);
+            return invoice;
+        }
+    }
+
+    /** Estimasi biaya untuk ditampilkan di halaman estimasi. */
+    public Estimate estimate(String orderId) {
+        synchronized (data) {
+            ServiceOrder order = workshop.findOrder(orderId);
+            long subtotal = order.calculateSubtotal();
+            long total = estimateTotal(order);
+            return new Estimate(workshop.orderView(order), subtotal, subtotal - total, total);
+        }
+    }
+
+    /** Menerbitkan invoice dengan nomor berikutnya, misalnya INV-0002 setelah INV-0001. */
+    public Invoice issueInvoice(String orderId) {
+        synchronized (data) {
+            ServiceOrder order = workshop.findOrder(orderId);
+            String id = String.format(Locale.ROOT, "INV-%04d",
+                    IdSequence.next("INV-", data.getInvoices().stream().map(Invoice::getInvoiceId).toList()));
+            return createInvoice(id, order);
         }
     }
 
