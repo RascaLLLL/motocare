@@ -12,6 +12,7 @@ import java.util.Locale;
 import motocare.service.CustomerService;
 import motocare.service.WorkshopService;
 
+/** Controller halaman awal: ringkasan pelanggan, kendaraan, dan order terbaru. */
 @WebServlet("/overview")
 public class OverviewServlet extends AppServlet {
     @Override

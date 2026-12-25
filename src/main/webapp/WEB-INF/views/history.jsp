@@ -3,13 +3,18 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <ui:layout>
-    <div class="page-intro"><div><h1>Riwayat Servis</h1><p>Telusuri pekerjaan, layanan yang dipilih, dan invoice kendaraan.</p></div></div>
+    <div class="page-intro">
+        <div><h1>Riwayat Servis</h1><p>Telusuri pekerjaan, layanan yang dipilih, dan invoice kendaraan.</p></div>
+    </div>
     <ui:demo-banner/>
     <ui:feedback/>
     <ui:order-metrics counts="${orders.counts()}"/>
     <section class="panel" aria-labelledby="history-heading">
         <div class="panel-heading list-heading">
-            <div><h2 id="history-heading">Catatan servis</h2><p>${fn:length(orders.rows())} order ${empty plateQuery ? 'ditampilkan' : 'untuk nomor polisi yang dicari'}</p></div>
+            <div>
+                <h2 id="history-heading">Catatan servis</h2>
+                <p>${fn:length(orders.rows())} order ${empty plateQuery ? 'ditampilkan' : 'untuk nomor polisi yang dicari'}</p>
+            </div>
             <form class="filter-bar" method="get" action="<c:url value='/riwayat'/>">
                 <div>
                     <label class="form-label" for="history-plate">Nomor polisi</label>
@@ -21,7 +26,9 @@
             </form>
         </div>
         <c:choose>
-            <c:when test="${empty orders.rows()}"><div class="empty-state"><span class="empty-icon"><ui:icon name="search"/></span><h3>Riwayat servis tidak ditemukan</h3><p>Periksa nomor polisi atau ubah filter status order.</p></div></c:when>
+            <c:when test="${empty orders.rows()}">
+                <div class="empty-state"><span class="empty-icon"><ui:icon name="search"/></span><h3>Riwayat servis tidak ditemukan</h3><p>Periksa nomor polisi atau ubah filter status order.</p></div>
+            </c:when>
             <c:otherwise><ui:order-table rows="${orders.rows()}" history="true"/></c:otherwise>
         </c:choose>
     </section>

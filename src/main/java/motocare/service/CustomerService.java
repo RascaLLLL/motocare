@@ -11,9 +11,9 @@ import motocare.model.Customer;
 import motocare.model.Motorcycle;
 import motocare.model.Vehicle;
 
+/** Pengelolaan pelanggan dan kendaraan, pencarian pelanggan, serta ringkasan untuk halaman Overview. */
 public class CustomerService {
     private final AppData data;
-    private int nextCustomerNumber;
 
     public CustomerService() {
         this(new AppData());
@@ -21,15 +21,13 @@ public class CustomerService {
 
     public CustomerService(AppData data) {
         this.data = data;
-        this.nextCustomerNumber = IdSequence.next("PLG-", data.getCustomers().stream().map(Customer::getId).toList());
     }
 
     public CustomerView addCustomer(String name, String phone) {
         synchronized (data) {
-            String id = String.format(Locale.ROOT, "PLG-%04d", nextCustomerNumber);
+            String id = IdSequence.next("PLG-", data.getCustomers().stream().map(Customer::getId).toList());
             Customer customer = new Customer(id, name, phone);
             data.addCustomer(customer);
-            nextCustomerNumber++;
             return toView(customer);
         }
     }
@@ -69,6 +67,7 @@ public class CustomerService {
         }
     }
 
+    /** Pelanggan yang ID atau namanya memuat kata kunci, dari yang terbaru. */
     public List<CustomerView> searchCustomers(String query) {
         synchronized (data) {
             String keyword = query.strip().toLowerCase(Locale.ROOT);
@@ -98,6 +97,7 @@ public class CustomerService {
                 .orElseThrow(() -> new NoSuchElementException("Pelanggan tidak ditemukan."));
     }
 
+    /** Mengubah model menjadi data siap tampil sehingga JSP tidak memegang objek model secara langsung. */
     private CustomerView toView(Customer customer) {
         StringBuilder initials = new StringBuilder();
         String[] words = customer.getName().split("(?U)\\s+", 3);

@@ -29,7 +29,9 @@
                 <a class="btn btn-outline-secondary btn-small panel-link" href="<c:url value='/pelanggan'/>">Lihat semua<ui:icon name="arrow-right"/></a>
             </div>
             <c:choose>
-                <c:when test="${empty overview.recentCustomers()}"><p class="empty-state">Belum ada pelanggan terdaftar.</p></c:when>
+                <c:when test="${empty overview.recentCustomers()}">
+                    <p class="empty-state">Belum ada pelanggan terdaftar.</p>
+                </c:when>
                 <c:otherwise><ui:customer-table items="${overview.recentCustomers()}" showPhone="false"/></c:otherwise>
             </c:choose>
         </section>
@@ -46,14 +48,23 @@
                 </div>
             </div>
             <dl class="fleet-legend">
-                <div><dt><span class="legend-icon legend-motor"><ui:icon name="motorbike"/></span>Sepeda motor</dt><dd class="tabular">${overview.motorcycleCount()}</dd></div>
-                <div><dt><span class="legend-icon legend-car"><ui:icon name="car-front"/></span>Mobil</dt><dd class="tabular">${overview.carCount()}</dd></div>
+                <div>
+                    <dt><span class="legend-icon legend-motor"><ui:icon name="motorbike"/></span>Sepeda motor</dt>
+                    <dd class="tabular">${overview.motorcycleCount()}</dd>
+                </div>
+                <div>
+                    <dt><span class="legend-icon legend-car"><ui:icon name="car-front"/></span>Mobil</dt>
+                    <dd class="tabular">${overview.carCount()}</dd>
+                </div>
             </dl>
         </section>
     </div>
     <section class="panel overview-orders" aria-labelledby="recent-order-heading">
         <div class="panel-heading">
-            <div><h2 id="recent-order-heading">Aktivitas servis</h2><p>${orderCounts.waiting()} menunggu · ${orderCounts.processing()} diproses · ${orderCounts.finished()} selesai</p></div>
+            <div>
+                <h2 id="recent-order-heading">Aktivitas servis</h2>
+                <p>${orderCounts.waiting()} menunggu · ${orderCounts.processing()} diproses · ${orderCounts.finished()} selesai</p>
+            </div>
             <a class="btn btn-outline-secondary btn-small panel-link" href="<c:url value='/layanan'/>">Lihat order<ui:icon name="arrow-right"/></a>
         </div>
         <c:choose>

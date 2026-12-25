@@ -6,7 +6,16 @@
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <div class="table-responsive" tabindex="0" role="region" aria-label="Tabel order servis">
     <table class="table ops-table order-table${history ? ' history-table' : ''}">
-        <thead><tr><th scope="col">Order</th><th scope="col">Kendaraan</th><th scope="col" class="mobile-omit">${history ? 'Layanan' : 'Mekanik'}</th><th scope="col">Status</th><c:if test="${history}"><th scope="col" class="mobile-omit">Invoice</th></c:if><th scope="col" class="mobile-omit"><span class="visually-hidden">Detail</span></th></tr></thead>
+        <thead>
+            <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Kendaraan</th>
+                <th scope="col" class="mobile-omit">${history ? 'Layanan' : 'Mekanik'}</th>
+                <th scope="col">Status</th>
+                <c:if test="${history}"><th scope="col" class="mobile-omit">Invoice</th></c:if>
+                <th scope="col" class="mobile-omit"><span class="visually-hidden">Detail</span></th>
+            </tr>
+        </thead>
         <tbody>
             <c:forEach var="row" items="${rows}">
                 <c:url value="/layanan/order" var="detailUrl">
@@ -23,8 +32,12 @@
                     </th>
                     <td><strong class="row-key"><c:out value="${row.plate()}"/></strong><small class="row-secondary"><c:out value="${row.customerName()}"/></small></td>
                     <c:choose>
-                        <c:when test="${history}"><td class="mobile-omit"><c:forEach var="item" items="${row.services()}" varStatus="position"><c:if test="${not position.first}">, </c:if><c:out value="${item.name()}"/></c:forEach><small class="row-secondary"><c:out value="${empty row.mechanicName() ? 'Mekanik belum ditetapkan' : row.mechanicName()}"/></small></td></c:when>
-                        <c:otherwise><td class="mobile-omit"><c:out value="${empty row.mechanicName() ? 'Belum ditetapkan' : row.mechanicName()}"/></td></c:otherwise>
+                        <c:when test="${history}">
+                            <td class="mobile-omit"><c:forEach var="item" items="${row.services()}" varStatus="position"><c:if test="${not position.first}">, </c:if><c:out value="${item.name()}"/></c:forEach><small class="row-secondary"><c:out value="${empty row.mechanicName() ? 'Mekanik belum ditetapkan' : row.mechanicName()}"/></small></td>
+                        </c:when>
+                        <c:otherwise>
+                            <td class="mobile-omit"><c:out value="${empty row.mechanicName() ? 'Belum ditetapkan' : row.mechanicName()}"/></td>
+                        </c:otherwise>
                     </c:choose>
                     <td><ui:order-status status="${row.status()}"/></td>
                     <c:if test="${history}">

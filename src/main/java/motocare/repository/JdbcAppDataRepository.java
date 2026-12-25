@@ -117,7 +117,8 @@ public class JdbcAppDataRepository implements AppDataRepository {
                         statement.setNull(7, Types.INTEGER);
                         statement.setInt(8, car.getSeatCount());
                     } else {
-                        throw new IllegalStateException("Jenis kendaraan belum didukung: " + vehicle.getClass().getName());
+                        throw new IllegalStateException(
+                                "Jenis kendaraan belum didukung: " + vehicle.getClass().getName());
                     }
                     statement.setInt(9, order++);
                     statement.addBatch();
@@ -161,8 +162,8 @@ public class JdbcAppDataRepository implements AppDataRepository {
     }
 
     private void saveOrders(Connection connection, List<ServiceOrder> orders) throws SQLException {
-        String orderSql = "INSERT INTO service_orders (order_id, plate_number, mechanic_id, complaint, status, created_at) "
-                + "VALUES (?, ?, ?, ?, ?, ?) "
+        String orderSql = "INSERT INTO service_orders "
+                + "(order_id, plate_number, mechanic_id, complaint, status, created_at) VALUES (?, ?, ?, ?, ?, ?) "
                 + "ON DUPLICATE KEY UPDATE mechanic_id = VALUES(mechanic_id), status = VALUES(status)";
         String lineSql = "INSERT INTO order_services (order_id, service_code, sort_order) VALUES (?, ?, ?) "
                 + "ON DUPLICATE KEY UPDATE sort_order = VALUES(sort_order)";

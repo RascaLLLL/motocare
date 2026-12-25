@@ -12,6 +12,10 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.UUID;
 
+/**
+ * Melindungi form dari pengiriman lewat situs lain (CSRF). GET membuat token di session, lalu POST wajib
+ * mengirim token yang sama melalui {@code form-token.tag}.
+ */
 @WebFilter(urlPatterns = {"/pelanggan/*", "/layanan/*", "/invoice/*"})
 public class FormTokenFilter implements Filter {
     private static final String TOKEN = "csrfToken";

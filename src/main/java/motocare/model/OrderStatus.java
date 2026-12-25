@@ -1,5 +1,6 @@
 package motocare.model;
 
+/** Tahapan order servis. Aturan perpindahannya ada di {@link ServiceOrder#changeStatus}. */
 public enum OrderStatus {
     MENUNGGU("Menunggu", false),
     DIPROSES("Diproses", false),

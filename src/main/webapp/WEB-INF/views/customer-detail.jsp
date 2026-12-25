@@ -5,7 +5,10 @@
 <ui:layout>
     <a class="back-link" href="<c:url value='/pelanggan'/>"><ui:icon name="arrow-left"/>Daftar pelanggan</a>
     <div class="page-intro detail-intro">
-        <div><h1><c:out value="${customer.name()}"/></h1><p>Kontak dan kendaraan pelanggan <c:out value="${customer.id()}"/>.</p></div>
+        <div>
+            <h1><c:out value="${customer.name()}"/></h1>
+            <p>Kontak dan kendaraan pelanggan <c:out value="${customer.id()}"/>.</p>
+        </div>
         <c:url value="/pelanggan/edit" var="editUrl"><c:param name="id" value="${customer.id()}"/></c:url>
         <a class="btn btn-outline-secondary" href="${editUrl}"><ui:icon name="square-pen"/>Edit pelanggan</a>
     </div>
@@ -20,7 +23,10 @@
             </div>
             <dl class="info-list">
                 <div><dt>ID pelanggan</dt><dd class="tabular"><c:out value="${customer.id()}"/></dd></div>
-                <div><dt>Nomor telepon</dt><dd class="tabular"><a class="text-link" href="tel:${fn:escapeXml(customer.phone())}"><c:out value="${customer.phone()}"/></a></dd></div>
+                <div>
+                    <dt>Nomor telepon</dt>
+                    <dd class="tabular"><a class="text-link" href="tel:${fn:escapeXml(customer.phone())}"><c:out value="${customer.phone()}"/></a></dd>
+                </div>
                 <div><dt>Status</dt><dd><ui:customer-status active="${customer.active()}"/></dd></div>
             </dl>
             <c:if test="${customer.active()}">
@@ -33,13 +39,18 @@
 
         <section class="panel" aria-labelledby="vehicle-heading">
             <div class="panel-heading">
-                <div><h2 id="vehicle-heading">Daftar kendaraan</h2><p>${fn:length(customer.vehicles())} kendaraan terdaftar</p></div>
+                <div>
+                    <h2 id="vehicle-heading">Daftar kendaraan</h2>
+                    <p>${fn:length(customer.vehicles())} kendaraan terdaftar</p>
+                </div>
                 <c:if test="${customer.active()}">
                     <c:url value="/pelanggan/kendaraan/tambah" var="vehicleUrl"><c:param name="id" value="${customer.id()}"/></c:url>
                     <a class="btn btn-primary btn-small" href="${vehicleUrl}"><ui:icon name="plus"/>Tambah kendaraan</a>
                 </c:if>
             </div>
-            <c:if test="${not customer.active()}"><p class="panel-note">Pelanggan nonaktif tidak dapat mendaftarkan kendaraan baru.</p></c:if>
+            <c:if test="${not customer.active()}">
+                <p class="panel-note">Pelanggan nonaktif tidak dapat mendaftarkan kendaraan baru.</p>
+            </c:if>
             <c:choose>
                 <c:when test="${empty customer.vehicles()}">
                     <div class="empty-state"><span class="empty-icon"><ui:icon name="car-front"/></span><h3>Belum ada kendaraan</h3><p>Kendaraan yang didaftarkan atas nama pelanggan ini akan tampil di sini.</p></div>

@@ -1,5 +1,6 @@
 package motocare.model;
 
+/** Mekanik yang dapat ditugaskan ke order servis. */
 public class Mechanic extends Person {
     private final String specialty;
 

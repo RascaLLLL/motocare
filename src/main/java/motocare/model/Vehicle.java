@@ -4,6 +4,7 @@ import java.time.Year;
 import java.time.ZoneId;
 import java.util.Locale;
 
+/** Data dasar kendaraan pelanggan. Diwarisi {@link Motorcycle} dan {@link Car}. */
 public abstract class Vehicle {
     private final String plateNumber;
     private final String brand;
@@ -55,13 +56,16 @@ public abstract class Vehicle {
         return year > 0 && year <= currentYear();
     }
 
+    /** Tahun berjalan menurut waktu Indonesia Barat. */
     public static int currentYear() {
         return Year.now(ZoneId.of("Asia/Jakarta")).getValue();
     }
 
+    /** Menyeragamkan penulisan plat: tanpa spasi dan huruf kapital, misalnya {@code b 1 abc} menjadi B1ABC. */
     public static String normalizePlateNumber(String value) {
         return value == null ? "" : value.replaceAll("(?U)\\s+", "").toUpperCase(Locale.ROOT);
     }
 
+    /** Keterangan singkat kendaraan, ditentukan oleh setiap subclass. */
     public abstract String getDescription();
 }

@@ -3,7 +3,6 @@ package motocare.service;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.NoSuchElementException;
 import motocare.model.AppData;
 import motocare.model.Invoice;
@@ -59,7 +58,8 @@ public class BillingService {
             if (data.getInvoices().stream().anyMatch(item -> item.getOrder() == order)) {
                 throw new IllegalArgumentException("Invoice untuk order ini sudah diterbitkan.");
             }
-            Invoice invoice = new Invoice(invoiceId, order, discountPolicy.calculateDiscount(order.calculateSubtotal()));
+            long discount = discountPolicy.calculateDiscount(order.calculateSubtotal());
+            Invoice invoice = new Invoice(invoiceId, order, discount);
             data.addInvoice(invoice);
             return invoice;
         }
@@ -79,8 +79,7 @@ public class BillingService {
     public Invoice issueInvoice(String orderId) {
         synchronized (data) {
             ServiceOrder order = workshop.findOrder(orderId);
-            String id = String.format(Locale.ROOT, "INV-%04d",
-                    IdSequence.next("INV-", data.getInvoices().stream().map(Invoice::getInvoiceId).toList()));
+            String id = IdSequence.next("INV-", data.getInvoices().stream().map(Invoice::getInvoiceId).toList());
             return createInvoice(id, order);
         }
     }
@@ -93,6 +92,7 @@ public class BillingService {
         }
     }
 
+    /** Semua invoice, dari yang terbaru. */
     public List<InvoiceView> getInvoices() {
         synchronized (data) {
             List<Invoice> newestFirst = new ArrayList<>(data.getInvoices());
@@ -102,9 +102,16 @@ public class BillingService {
     }
 
     private InvoiceView invoiceView(Invoice invoice) {
-        return new InvoiceView(invoice.getInvoiceId(), invoice.getOrder().getOrderId(), invoice.getCustomerName(),
-                invoice.getPlateNumber(), WorkshopService.DATE_TIME.format(invoice.getCreatedAt()), invoice.getServiceLines(),
-                invoice.getSubtotal(), invoice.getDiscount(), invoice.getTotal());
+        return new InvoiceView(
+                invoice.getInvoiceId(),
+                invoice.getOrder().getOrderId(),
+                invoice.getCustomerName(),
+                invoice.getPlateNumber(),
+                WorkshopService.DATE_TIME.format(invoice.getCreatedAt()),
+                invoice.getServiceLines(),
+                invoice.getSubtotal(),
+                invoice.getDiscount(),
+                invoice.getTotal());
     }
 
     public record Estimate(OrderView order, long subtotal, long discount, long total) { }

@@ -5,7 +5,9 @@
 <c:url value="/pelanggan/detail" var="backUrl"><c:param name="id" value="${customer.id()}"/></c:url>
 <ui:layout>
     <a class="back-link" href="${backUrl}"><ui:icon name="arrow-left"/>Detail pelanggan</a>
-    <div class="page-intro detail-intro"><div><h1>Tambah kendaraan</h1><p>Daftarkan kendaraan milik <c:out value="${customer.name()}"/>.</p></div></div>
+    <div class="page-intro detail-intro">
+        <div><h1>Tambah kendaraan</h1><p>Daftarkan kendaraan milik <c:out value="${customer.name()}"/>.</p></div>
+    </div>
     <ui:demo-banner/>
     <ui:feedback/>
     <section class="panel form-panel" aria-labelledby="form-heading">
@@ -50,7 +52,10 @@
                 </div>
                 <noscript><p class="field-help">Isi kapasitas mesin untuk sepeda motor atau jumlah kursi untuk mobil.</p></noscript>
             </div>
-            <div class="form-footer"><a class="btn btn-outline-secondary" href="${backUrl}">Batal</a><button class="btn btn-primary" type="submit">Simpan kendaraan</button></div>
+            <div class="form-footer">
+                <a class="btn btn-outline-secondary" href="${backUrl}">Batal</a>
+                <button class="btn btn-primary" type="submit">Simpan kendaraan</button>
+            </div>
         </form>
     </section>
 </ui:layout>

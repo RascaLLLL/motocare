@@ -1,5 +1,6 @@
 package motocare.model;
 
+/** Identitas dasar orang di bengkel. Diwarisi {@link Customer} dan {@link Mechanic}. */
 public abstract class Person {
     private final String id;
     private String name;
@@ -37,7 +38,8 @@ public abstract class Person {
     public void setPhone(String phone) {
         String value = phone == null ? "" : phone.strip();
         if (!validatePhone(value)) {
-            throw new IllegalArgumentException("Nomor telepon harus berisi 8–15 angka. Tanda + boleh ditulis di awal.");
+            throw new IllegalArgumentException(
+                    "Nomor telepon harus berisi 8–15 angka. Tanda + boleh ditulis di awal.");
         }
         this.phone = value;
     }
@@ -46,5 +48,6 @@ public abstract class Person {
         return phone != null && phone.matches("\\+?[0-9]{8,15}");
     }
 
+    /** Peran orang ini di bengkel, ditentukan oleh setiap subclass. */
     public abstract String getRole();
 }

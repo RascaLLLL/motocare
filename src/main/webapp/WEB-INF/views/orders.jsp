@@ -4,7 +4,10 @@
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <ui:layout>
     <div class="page-intro">
-        <div><h1>Layanan &amp; Order Servis</h1><p>Atur pekerjaan bengkel mulai dari pencatatan keluhan hingga servis selesai.</p></div>
+        <div>
+            <h1>Layanan &amp; Order Servis</h1>
+            <p>Atur pekerjaan bengkel mulai dari pencatatan keluhan hingga servis selesai.</p>
+        </div>
         <a class="btn btn-primary" href="<c:url value='/layanan/order/tambah'/>"><ui:icon name="plus"/>Buat order servis</a>
     </div>
     <ui:demo-banner/>
@@ -13,7 +16,10 @@
     <ui:order-metrics counts="${orders.counts()}"/>
     <section class="panel" aria-labelledby="order-list-heading">
         <div class="panel-heading list-heading">
-            <div><h2 id="order-list-heading">Daftar order servis</h2><p>${fn:length(orders.rows())} order ditampilkan</p></div>
+            <div>
+                <h2 id="order-list-heading">Daftar order servis</h2>
+                <p>${fn:length(orders.rows())} order ditampilkan</p>
+            </div>
             <form class="filter-bar" method="get" action="<c:url value='/layanan'/>">
                 <div><ui:status-select/></div>
                 <button type="submit" class="btn btn-outline-secondary">Terapkan</button>
@@ -21,7 +27,9 @@
             </form>
         </div>
         <c:choose>
-            <c:when test="${empty orders.rows()}"><div class="empty-state"><span class="empty-icon"><ui:icon name="clipboard-list"/></span><h3>Belum ada order untuk status ini</h3><p>Pilih status lain atau buat order servis baru.</p></div></c:when>
+            <c:when test="${empty orders.rows()}">
+                <div class="empty-state"><span class="empty-icon"><ui:icon name="clipboard-list"/></span><h3>Belum ada order untuk status ini</h3><p>Pilih status lain atau buat order servis baru.</p></div>
+            </c:when>
             <c:otherwise><ui:order-table rows="${orders.rows()}" history="false"/></c:otherwise>
         </c:choose>
     </section>

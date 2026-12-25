@@ -6,7 +6,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Tagihan untuk satu order selesai. Seluruh isinya merupakan salinan saat invoice terbit dan tidak dapat diubah,
+ * sehingga perubahan katalog atau nama pelanggan tidak memengaruhi invoice lama.
+ */
 public class Invoice {
+    private static final Locale INDONESIA = Locale.forLanguageTag("id-ID");
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("d MMM uuuu, HH:mm", INDONESIA);
+
     private final String invoiceId;
     private final ServiceOrder order;
     private final String customerName;
@@ -16,8 +23,6 @@ public class Invoice {
     private final long discount;
     private final long total;
     private final LocalDateTime createdAt;
-    private static final Locale ID = Locale.forLanguageTag("id-ID");
-    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("d MMM uuuu, HH:mm", ID);
 
     public Invoice(String invoiceId, ServiceOrder order, long discount) {
         this(invoiceId, order,
@@ -79,25 +84,27 @@ public class Invoice {
     public String printSummary() {
         StringBuilder text = new StringBuilder();
         text.append("INVOICE ").append(invoiceId).append('\n');
-        text.append(String.format(ID, "%-10s: %s\n", "Tanggal", createdAt.format(DATE_TIME)));
-        text.append(String.format(ID, "%-10s: %s\n", "Pelanggan", customerName));
-        text.append(String.format(ID, "%-10s: %s\n", "Plat", plateNumber));
-        text.append(String.format(ID, "%-10s: %s\n", "Order", order.getOrderId()));
+        text.append(String.format(INDONESIA, "%-10s: %s\n", "Tanggal", createdAt.format(DATE_TIME)));
+        text.append(String.format(INDONESIA, "%-10s: %s\n", "Pelanggan", customerName));
+        text.append(String.format(INDONESIA, "%-10s: %s\n", "Plat", plateNumber));
+        text.append(String.format(INDONESIA, "%-10s: %s\n", "Order", order.getOrderId()));
         text.append("-".repeat(44)).append('\n');
         for (Line line : serviceLines) {
-            text.append(String.format(ID, "%-30s %13s\n", line.code() + " " + line.name(), rupiah(line.price())));
+            text.append(String.format(INDONESIA, "%-30s %13s\n",
+                    line.code() + " " + line.name(), rupiah(line.price())));
         }
         text.append("-".repeat(44)).append('\n');
-        text.append(String.format(ID, "%-30s %13s\n", "Subtotal", rupiah(subtotal)));
-        text.append(String.format(ID, "%-30s %13s\n", "Diskon", "-" + rupiah(discount)));
-        text.append(String.format(ID, "%-30s %13s", "Total", rupiah(total)));
+        text.append(String.format(INDONESIA, "%-30s %13s\n", "Subtotal", rupiah(subtotal)));
+        text.append(String.format(INDONESIA, "%-30s %13s\n", "Diskon", "-" + rupiah(discount)));
+        text.append(String.format(INDONESIA, "%-30s %13s", "Total", rupiah(total)));
         return text.toString();
     }
 
     private static String rupiah(long amount) {
-        return String.format(ID, "Rp%,d", amount);
+        return String.format(INDONESIA, "Rp%,d", amount);
     }
 
+    /** Satu baris rincian invoice: kode, nama, dan tarif layanan saat invoice terbit. */
     public record Line(String code, String name, long price) {
     }
 }

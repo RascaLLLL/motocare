@@ -13,19 +13,20 @@ import motocare.model.ServiceItem;
 import motocare.model.ServiceOrder;
 import motocare.model.Vehicle;
 
+/** Pengelolaan katalog layanan, mekanik, dan order servis. */
 public class WorkshopService {
-    static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("d MMM uuuu, HH:mm", Locale.forLanguageTag("id-ID"));
+    static final DateTimeFormatter DATE_TIME =
+            DateTimeFormatter.ofPattern("d MMM uuuu, HH:mm", Locale.forLanguageTag("id-ID"));
+
     private final AppData data;
     private final HistoryService history;
-    private int nextOrder;
-    private int nextMechanic;
 
     public WorkshopService(AppData data) {
         this.data = data;
         this.history = new HistoryService(data);
-        this.nextOrder = IdSequence.next("ORD-", data.getOrders().stream().map(ServiceOrder::getOrderId).toList());
-        this.nextMechanic = IdSequence.next("MEK-", data.getMechanics().stream().map(Mechanic::getId).toList());
     }
+
+    // ---------------------------------------------------------------- katalog layanan
 
     public List<ServiceView> getCatalog() {
         synchronized (data) {
@@ -55,6 +56,8 @@ public class WorkshopService {
         }
     }
 
+    // ---------------------------------------------------------------- mekanik
+
     public List<Mechanic> getMechanics() {
         synchronized (data) {
             return data.getMechanics();
@@ -63,18 +66,22 @@ public class WorkshopService {
 
     public String addMechanic(String name, String phone, String specialty) {
         synchronized (data) {
-            String id = String.format(Locale.ROOT, "MEK-%04d", nextMechanic);
+            String id = IdSequence.next("MEK-", data.getMechanics().stream().map(Mechanic::getId).toList());
             data.addMechanic(new Mechanic(id, name, phone, specialty));
-            nextMechanic++;
             return id;
         }
     }
 
+    // ---------------------------------------------------------------- order servis
+
+    /** Kendaraan milik pelanggan aktif, untuk pilihan di form order. */
     public List<VehicleChoice> getActiveVehicles() {
         synchronized (data) {
-            return data.getCustomers().stream().filter(Customer::isActive)
-                    .flatMap(customer -> customer.getVehicles().stream()
-                    .map(vehicle -> new VehicleChoice(vehicle.getPlateNumber(), vehicle.getDescription(), customer.getName())))
+            return data.getCustomers().stream()
+                    .filter(Customer::isActive)
+                    .flatMap(customer -> customer.getVehicles().stream())
+                    .map(vehicle -> new VehicleChoice(vehicle.getPlateNumber(), vehicle.getDescription(),
+                            vehicle.getOwner().getName()))
                     .toList();
         }
     }
@@ -86,9 +93,8 @@ public class WorkshopService {
                     .filter(candidate -> candidate.getPlateNumber().equals(normalized)).findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("Pilih kendaraan yang terdaftar."));
             List<ServiceItem> items = codes.stream().map(this::getSelectedService).toList();
-            String id = String.format(Locale.ROOT, "ORD-%04d", nextOrder);
+            String id = IdSequence.next("ORD-", data.getOrders().stream().map(ServiceOrder::getOrderId).toList());
             data.addOrder(new ServiceOrder(id, vehicle, complaint, items));
-            nextOrder++;
             return id;
         }
     }
@@ -127,8 +133,10 @@ public class WorkshopService {
             List<OrderView> rows = history.findOrdersByPlate(plate).stream()
                     .filter(item -> status == null || item.getStatus() == status)
                     .map(this::orderView).toList();
-            StatusCounts counts = new StatusCounts(history.countByStatus(plate, OrderStatus.MENUNGGU),
-                    history.countByStatus(plate, OrderStatus.DIPROSES), history.countByStatus(plate, OrderStatus.SELESAI),
+            StatusCounts counts = new StatusCounts(
+                    history.countByStatus(plate, OrderStatus.MENUNGGU),
+                    history.countByStatus(plate, OrderStatus.DIPROSES),
+                    history.countByStatus(plate, OrderStatus.SELESAI),
                     history.countByStatus(plate, OrderStatus.DIBATALKAN));
             return new OrderListing(rows, counts);
         }
@@ -139,15 +147,27 @@ public class WorkshopService {
                 .orElseThrow(() -> new NoSuchElementException("Order servis tidak ditemukan."));
     }
 
+    /** Mengubah model order menjadi data siap tampil. Teks kosong berarti mekanik atau invoice belum ada. */
     OrderView orderView(ServiceOrder order) {
         Vehicle vehicle = order.getVehicle();
+        Customer owner = vehicle.getOwner();
         Mechanic mechanic = order.getMechanic();
         String invoiceId = data.getInvoices().stream().filter(invoice -> invoice.getOrder() == order)
                 .map(Invoice::getInvoiceId).findFirst().orElse("");
-        return new OrderView(order.getOrderId(), vehicle.getOwner().getId(), vehicle.getOwner().getName(),
-                vehicle.getPlateNumber(), vehicle.getDescription(), order.getComplaint(), DATE_TIME.format(order.getCreatedAt()),
-                order.getStatus(), mechanic == null ? "" : mechanic.getId(), mechanic == null ? "" : mechanic.getName(),
-                mechanic == null ? "" : mechanic.getSpecialty(), order.getServices().stream().map(ServiceView::of).toList(), invoiceId);
+        return new OrderView(
+                order.getOrderId(),
+                owner.getId(),
+                owner.getName(),
+                vehicle.getPlateNumber(),
+                vehicle.getDescription(),
+                order.getComplaint(),
+                DATE_TIME.format(order.getCreatedAt()),
+                order.getStatus(),
+                mechanic == null ? "" : mechanic.getId(),
+                mechanic == null ? "" : mechanic.getName(),
+                mechanic == null ? "" : mechanic.getSpecialty(),
+                order.getServices().stream().map(ServiceView::of).toList(),
+                invoiceId);
     }
 
     private ServiceItem findService(String code) {
@@ -163,6 +183,8 @@ public class WorkshopService {
             throw new IllegalArgumentException("Pilih layanan yang terdaftar.", exception);
         }
     }
+
+    // ---------------------------------------------------------------- data untuk halaman JSP
 
     public record ServiceView(String code, String name, String description, long price) {
         static ServiceView of(ServiceItem item) {

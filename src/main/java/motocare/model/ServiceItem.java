@@ -2,6 +2,7 @@ package motocare.model;
 
 import java.util.Locale;
 
+/** Satu layanan dalam katalog bengkel beserta tarifnya dalam rupiah. */
 public class ServiceItem {
     private final String code;
     private String name;

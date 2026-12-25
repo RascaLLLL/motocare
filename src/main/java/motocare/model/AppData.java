@@ -3,13 +3,20 @@ package motocare.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Menampung data demo dan menjaga keterhubungan objek yang terdaftar. */
+/**
+ * Menampung seluruh data bengkel di memori dan menjaga keterhubungan objek yang terdaftar.
+ *
+ * <p>Semua penambahan data lewat class ini agar ID, nomor polisi, dan relasi antarobjek selalu diperiksa.
+ * Getter mengembalikan salinan sehingga koleksi tidak dapat diubah dari luar.
+ */
 public class AppData {
     private final List<Customer> customers = new ArrayList<>();
     private final List<Mechanic> mechanics = new ArrayList<>();
     private final List<ServiceItem> serviceItems = new ArrayList<>();
     private final List<ServiceOrder> orders = new ArrayList<>();
     private final List<Invoice> invoices = new ArrayList<>();
+
+    // ---------------------------------------------------------------- pelanggan dan kendaraan
 
     public void addCustomer(Customer customer) {
         if (customer == null || !customer.getVehicles().isEmpty()) {
@@ -39,11 +46,12 @@ public class AppData {
         customer.addVehicle(vehicle);
     }
 
-    public List<Customer> getCustomers() {
-        return List.copyOf(customers);
-    }
+    // ---------------------------------------------------------------- mekanik dan katalog layanan
 
     public void addMechanic(Mechanic mechanic) {
+        if (mechanic == null) {
+            throw new IllegalArgumentException("Data mekanik wajib tersedia.");
+        }
         if (mechanics.stream().anyMatch(item -> item.getId().equalsIgnoreCase(mechanic.getId()))) {
             throw new IllegalArgumentException("ID mekanik sudah terdaftar.");
         }
@@ -51,18 +59,27 @@ public class AppData {
     }
 
     public void addServiceItem(ServiceItem service) {
+        if (service == null) {
+            throw new IllegalArgumentException("Data layanan wajib tersedia.");
+        }
         if (serviceItems.stream().anyMatch(item -> item.getCode().equals(service.getCode()))) {
             throw new IllegalArgumentException("Kode layanan sudah terdaftar.");
         }
         serviceItems.add(service);
     }
 
+    // ---------------------------------------------------------------- order dan invoice
+
     public void addOrder(ServiceOrder order) {
+        if (order == null) {
+            throw new IllegalArgumentException("Data order wajib tersedia.");
+        }
         Vehicle vehicle = order.getVehicle();
-        if (!customers.contains(vehicle.getOwner()) || !vehicle.getOwner().getVehicles().contains(vehicle)) {
+        Customer owner = vehicle.getOwner();
+        if (!customers.contains(owner) || !owner.getVehicles().contains(vehicle)) {
             throw new IllegalArgumentException("Kendaraan order belum terdaftar.");
         }
-        if (!vehicle.getOwner().isActive() || !serviceItems.containsAll(order.getServices())) {
+        if (!owner.isActive() || !serviceItems.containsAll(order.getServices())) {
             throw new IllegalArgumentException("Order membutuhkan pelanggan aktif dan layanan terdaftar.");
         }
         if (orders.stream().anyMatch(item -> item.getOrderId().equalsIgnoreCase(order.getOrderId()))) {
@@ -72,6 +89,9 @@ public class AppData {
     }
 
     public void addInvoice(Invoice invoice) {
+        if (invoice == null) {
+            throw new IllegalArgumentException("Data invoice wajib tersedia.");
+        }
         if (!orders.contains(invoice.getOrder())) {
             throw new IllegalArgumentException("Order belum terdaftar.");
         }
@@ -84,6 +104,9 @@ public class AppData {
         invoices.add(invoice);
     }
 
+    // ---------------------------------------------------------------- getter
+
+    public List<Customer> getCustomers() { return List.copyOf(customers); }
     public List<Mechanic> getMechanics() { return List.copyOf(mechanics); }
     public List<ServiceItem> getServiceItems() { return List.copyOf(serviceItems); }
     public List<ServiceOrder> getOrders() { return List.copyOf(orders); }

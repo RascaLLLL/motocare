@@ -10,6 +10,7 @@ import motocare.repository.DataAccessException;
 /** Dasar servlet MotoCare: mengambil komponen aplikasi dan menyimpan data setelah perubahan berhasil. */
 public abstract class AppServlet extends HttpServlet {
 
+    /** Mengambil komponen yang disiapkan {@code ApplicationSetup}, misalnya {@code CustomerService}. */
     protected <T> T component(Class<T> type) {
         return type.cast(getServletContext().getAttribute(type.getName()));
     }
@@ -35,7 +36,10 @@ public abstract class AppServlet extends HttpServlet {
         }
     }
 
-    /** Menyimpan perubahan, lalu mengalihkan ke halaman hasil (pola Post/Redirect/Get). */
+    /**
+     * Menyimpan perubahan, lalu mengalihkan ke halaman hasil (pola Post/Redirect/Get). {@code destination} wajib
+     * sudah memiliki parameter, misalnya {@code /layanan/mekanik?hasil=mekanik-baru}.
+     */
     protected void saveAndRedirect(HttpServletRequest request, HttpServletResponse response, String destination) {
         boolean saved = saveData();
         response.setStatus(HttpServletResponse.SC_SEE_OTHER);

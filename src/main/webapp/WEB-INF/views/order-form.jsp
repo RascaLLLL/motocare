@@ -4,7 +4,12 @@
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <ui:layout>
     <a class="back-link" href="<c:url value='/layanan'/>"><ui:icon name="arrow-left"/>Daftar order servis</a>
-    <div class="page-intro detail-intro"><div><h1>Buat order servis</h1><p>Pilih kendaraan pelanggan aktif, catat keluhannya, dan tambahkan layanan.</p></div></div>
+    <div class="page-intro detail-intro">
+        <div>
+            <h1>Buat order servis</h1>
+            <p>Pilih kendaraan pelanggan aktif, catat keluhannya, dan tambahkan layanan.</p>
+        </div>
+    </div>
     <ui:demo-banner/>
     <ui:feedback/>
     <c:choose>
@@ -22,7 +27,10 @@
                 <ui:form-token/>
                 <div class="ops-grid order-form-grid">
                     <section class="panel form-panel">
-                        <div class="panel-heading"><div><h2>Informasi order</h2><p>Pemilik diambil dari kendaraan yang dipilih.</p></div><span class="panel-heading-icon"><ui:icon name="car-front"/></span></div>
+                        <div class="panel-heading">
+                            <div><h2>Informasi order</h2><p>Pemilik diambil dari kendaraan yang dipilih.</p></div>
+                            <span class="panel-heading-icon"><ui:icon name="car-front"/></span>
+                        </div>
                         <div class="form-fields">
                             <div>
                                 <label for="order-vehicle" class="form-label">Kendaraan</label>
@@ -41,7 +49,10 @@
                     </section>
                     <fieldset class="panel service-picker">
                         <legend class="visually-hidden">Pilihan layanan</legend>
-                        <div class="panel-heading"><div><h2>Pilihan layanan</h2><p>Pilih minimal satu layanan dari katalog.</p></div><span class="panel-heading-icon"><ui:icon name="clipboard-list"/></span></div>
+                        <div class="panel-heading">
+                            <div><h2>Pilihan layanan</h2><p>Pilih minimal satu layanan dari katalog.</p></div>
+                            <span class="panel-heading-icon"><ui:icon name="clipboard-list"/></span>
+                        </div>
                         <div class="service-options">
                             <c:forEach var="item" items="${serviceOptions}" varStatus="loop">
                                 <label class="service-option" for="service-${loop.index}">

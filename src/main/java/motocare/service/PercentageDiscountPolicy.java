@@ -1,5 +1,6 @@
 package motocare.service;
 
+/** Diskon berdasarkan persentase 0 sampai 100. Pecahan rupiah dibulatkan ke bawah. */
 public class PercentageDiscountPolicy implements DiscountPolicy {
     private final int percentage;
 

@@ -4,7 +4,7 @@
 
 Anggota 1, Riyandi Heri Pitono, bertanggung jawab atas Manajemen Pelanggan dan Kendaraan pada Phase 1. Pekerjaan lanjutan melengkapi antarmuka layanan, order servis, invoice, dan riwayat dengan data demo bersama. Aturan bisnis dan pemodelan mengikuti rancangan pada halaman 8–14 dan 21–27. [Proposal MotoCare](<docs/Review_Proposal Tubes PBO_Kelompok 3.pdf>)
 
-Referensi visual yang tersedia adalah `docs/ui-references.jpg`. File `docs/ketentuan-progres.txt` kosong, sehingga cakupan laporan mengikuti spesifikasi Phase 1 dan hasil pengujian aktual.
+Referensi visual yang tersedia adalah `docs/ui-references.jpg`. Cakupan laporan mengikuti spesifikasi Phase 1 dan hasil pengujian aktual.
 
 ## Selesai
 
@@ -20,12 +20,13 @@ Referensi visual yang tersedia adalah `docs/ui-references.jpg`. File `docs/keten
 - Pembuatan order dari kendaraan pelanggan aktif, layanan tambahan dan penugasan mekanik saat menunggu, serta alur mulai, selesai, dan batal sesuai status.
 - Estimasi biaya dan diskon persentase, penerbitan satu invoice per order selesai, serta tampilan invoice untuk dicetak dari browser.
 - Riwayat dengan filter nomor polisi dan status, detail pengerjaan, serta tautan ke invoice terkait.
-
 - Penyesuaian class diagram: `HistoryService` (`findOrdersByPlate`, `countByStatus`), `OrderStatus` dengan `deskripsi` dan `finalStatus`, `Invoice.printSummary()`, serta `BillingService` dengan field `discountPolicy`, `estimateTotal()`, dan `createInvoice()`.
+- Class diagram di laporan disesuaikan dengan aplikasi web: `JdbcAppDataRepository`, `CustomerService`, `WorkshopService`, `DataAccessException`, serta Servlet dan JSP.
+- Perapian kode: komentar peran di setiap class dan package, pembentukan ID di satu tempat (`IdSequence`), serta pemecahan baris panjang di Java dan JSP.
 
 ## Belum dikerjakan
 
-- Revisi class diagram: `JdbcAppDataRepository` menggantikan `FileAppDataRepository`, tambahan `CustomerService`, `WorkshopService`, dan `DataAccessException`, serta antarmuka pengguna dari Swing ke Servlet dan JSP.
+- Pengujian pada MySQL 8 dan penyimpanan JDBC di Tomcat 10.1.
 
 ## File Java
 
@@ -36,7 +37,7 @@ Referensi visual yang tersedia adalah `docs/ui-references.jpg`. File `docs/keten
 | `motocare.model` | `Vehicle.java` | Abstraksi kendaraan, normalisasi nomor polisi, tahun, pemilik tetap, dan kontrak `getDescription()`. |
 | `motocare.model` | `Motorcycle.java` | Validasi kapasitas mesin dan override deskripsi sepeda motor. |
 | `motocare.model` | `Car.java` | Validasi jumlah kursi dan override deskripsi mobil. |
-| `motocare.model` | `AppData.java` | Koleksi pelanggan serta validasi ID, pemilik, dan keunikan nomor polisi. |
+| `motocare.model` | `AppData.java` | Koleksi pelanggan, mekanik, layanan, order, dan invoice, serta validasi ID, nomor polisi, dan relasi antarobjek. |
 | `motocare.service` | `CustomerService.java` | Operasi pelanggan dan kendaraan, pencarian, serta ringkasan Overview. |
 | `motocare.controller` | `CustomerServlet.java` | Rute daftar, detail, form, validasi pengiriman, dan penonaktifan. |
 | `motocare.controller` | `OverviewServlet.java` | Ringkasan pelanggan, kendaraan, dan order terbaru. |
@@ -44,13 +45,13 @@ Referensi visual yang tersedia adalah `docs/ui-references.jpg`. File `docs/keten
 | `motocare.model` | `Mechanic.java`, `ServiceItem.java`, `OrderStatus.java`, `ServiceOrder.java`, `Invoice.java` | Model katalog, penugasan, transisi order, dan salinan rincian invoice. |
 | `motocare.service` | `WorkshopService.java`, `BillingService.java` | Pengelolaan katalog, mekanik, dan order, serta estimasi dan penerbitan invoice. `BillingService` memegang satu `DiscountPolicy`; `withDiscountPolicy()` membuat salinan dengan kebijakan lain. |
 | `motocare.service` | `DiscountPolicy.java`, `NoDiscountPolicy.java`, `PercentageDiscountPolicy.java` | Kebijakan diskon di estimasi dan penerbitan. |
-| `motocare.config` | `ApplicationSetup.java` | Membentuk satu penyimpanan demo bersama saat aplikasi dimuat. |
+| `motocare.config` | `ApplicationSetup.java` | Memuat data dari MySQL saat aplikasi dimulai, membentuk service, dan mengisi data contoh. Beralih ke memori bila MySQL tidak tersedia. |
 | `motocare.config` | `DatabaseConnection.java` | Membaca `mysql.properties` dari classpath dan membuka koneksi JDBC. |
 | `motocare.repository` | `AppDataRepository.java` | Interface `save(AppData)` dan `load()`. |
 | `motocare.repository` | `JdbcAppDataRepository.java` | Query `PreparedStatement`, transaksi, serta pemetaan tabel ke objek model. |
 | `motocare.repository` | `DataAccessException.java` | Exception untuk kegagalan akses database. |
 | `motocare.controller` | `AppServlet.java` | Kelas dasar servlet dengan `saveData()` setelah perubahan berhasil. |
-| `motocare.service` | `IdSequence.java` | Melanjutkan nomor ID dari data yang sudah tersimpan. |
+| `motocare.service` | `IdSequence.java` | Membentuk ID berikutnya, misalnya `PLG-0009`, dari data yang sudah tersimpan. |
 | `motocare.service` | `HistoryService.java` | Penelusuran order per nomor polisi dan jumlah order per status. Dipakai daftar order, riwayat, dan Overview. |
 
 ## Hasil pengujian Phase 1
@@ -111,6 +112,18 @@ Diuji 18 Desember 2026 dengan program pemeriksa terhadap kelas hasil build, lalu
 | `HistoryService` | Lulus. `b 1 abc` menemukan order plat `B1ABC` dari yang terbaru. Plat kosong mengembalikan semua order. `countByStatus` benar untuk semua order dan per plat. Riwayat `b 4307 umc` menampilkan `ORD-0001` dengan hitungan Selesai 1. |
 | `BillingService` | Lulus. `estimateTotal` memberi 185.001 tanpa diskon dan 166.501 dengan diskon 10%. `createInvoice` menolak order yang belum selesai dan invoice ganda. Penerbitan lewat web menghasilkan `INV-0003` dengan diskon 20% (Rp125.000 menjadi Rp100.000). |
 | `Invoice.printSummary()` | Lulus. Ringkasan teks berisi identitas, rincian layanan, subtotal, diskon, dan total, dan dicatat ke log Tomcat saat invoice terbit. |
+
+## Hasil pengujian perapian kode
+
+Diuji 25 Desember 2026 di Tomcat 11.0.29 dan MariaDB 12.2.2 uji. Versi sebelum dan sesudah perapian dijalankan bersamaan dengan database terpisah.
+
+| Skenario | Hasil aktual |
+| --- | --- |
+| `mvn clean package` | Lulus. Kompilasi dengan `-Xlint:all` tidak memberi peringatan. |
+| Perbandingan respons | Lulus. 92 permintaan ke semua modul, termasuk input salah, 403, dan 404, memberi status, alamat, dan isi yang sama. Isi tabel kedua database juga sama. |
+| Perbandingan tata letak | Lulus. Posisi dan ukuran elemen pada 24 halaman sama di lebar 1440 dan 390 piksel. |
+| Restart Tomcat | Lulus. `INV-0002` tetap tersedia dan pelanggan berikutnya mendapat `PLG-0011`. |
+| Aplikasi dimulai tanpa database | Lulus. Aplikasi memakai data contoh dan menampilkan Mode demo. |
 
 ## Mode penyimpanan
 

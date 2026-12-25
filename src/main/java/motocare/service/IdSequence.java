@@ -3,12 +3,16 @@ package motocare.service;
 import java.util.Collection;
 import java.util.Locale;
 
-/** Menentukan nomor urut ID berikutnya, misalnya PLG-0009 setelah PLG-0008 dimuat dari database. */
+/** Membentuk ID berurutan untuk pelanggan, mekanik, order, dan invoice. */
 final class IdSequence {
     private IdSequence() {
     }
 
-    static int next(String prefix, Collection<String> existingIds) {
+    /**
+     * ID berikutnya setelah nomor terbesar yang sudah dipakai, misalnya {@code PLG-0009} setelah
+     * {@code PLG-0008}. Nomor dimulai dari 0001 bila belum ada data.
+     */
+    static String next(String prefix, Collection<String> existingIds) {
         int highest = 0;
         for (String id : existingIds) {
             String value = id.toUpperCase(Locale.ROOT);
@@ -20,6 +24,6 @@ final class IdSequence {
                 }
             }
         }
-        return highest + 1;
+        return String.format(Locale.ROOT, "%s%04d", prefix, highest + 1);
     }
 }

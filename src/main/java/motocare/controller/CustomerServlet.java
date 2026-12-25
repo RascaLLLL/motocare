@@ -10,6 +10,16 @@ import motocare.model.Vehicle;
 import motocare.service.CustomerService;
 import motocare.service.CustomerService.CustomerView;
 
+/**
+ * Controller modul Pelanggan &amp; Kendaraan. GET menampilkan halaman, sedangkan POST mengubah data.
+ *
+ * <ul>
+ *   <li>{@code /pelanggan}: daftar dan pencarian</li>
+ *   <li>{@code /pelanggan/detail}: detail pelanggan dan kendaraannya</li>
+ *   <li>{@code /pelanggan/tambah}, {@code /edit}, {@code /nonaktifkan}: form pelanggan</li>
+ *   <li>{@code /pelanggan/kendaraan/tambah}: form kendaraan</li>
+ * </ul>
+ */
 @WebServlet("/pelanggan/*")
 public class CustomerServlet extends AppServlet {
     private CustomerService service;
@@ -73,6 +83,7 @@ public class CustomerServlet extends AppServlet {
         }
     }
 
+    /** Menyiapkan data sesuai alamat, lalu meneruskannya ke halaman JSP. */
     private void render(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setAttribute("section", "/pelanggan");
@@ -106,7 +117,8 @@ public class CustomerServlet extends AppServlet {
                     if (!customer.active()) {
                         if ("/kendaraan/tambah".equals(action(request))) {
                             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                            request.setAttribute("errorMessage", "Pelanggan nonaktif tidak dapat mendaftarkan kendaraan baru.");
+                            request.setAttribute("errorMessage",
+                                    "Pelanggan nonaktif tidak dapat mendaftarkan kendaraan baru.");
                         }
                         request.setAttribute("pageTitle", "Detail pelanggan");
                         page = "customer-detail";
@@ -136,6 +148,7 @@ public class CustomerServlet extends AppServlet {
         return customer;
     }
 
+    /** Bagian alamat setelah {@code /pelanggan}, misalnya {@code /detail}. */
     private String action(HttpServletRequest request) {
         String path = request.getPathInfo();
         return path == null ? "/" : path;
@@ -149,7 +162,7 @@ public class CustomerServlet extends AppServlet {
         try {
             return Integer.parseInt(value.strip());
         } catch (NumberFormatException exception) {
-            throw new IllegalArgumentException(label + " harus berupa bilangan bulat yang valid.");
+            throw new IllegalArgumentException(label + " harus berupa bilangan bulat yang valid.", exception);
         }
     }
 }

@@ -16,6 +16,18 @@ import motocare.service.PercentageDiscountPolicy;
 import motocare.service.WorkshopService;
 import motocare.service.WorkshopService.OrderView;
 
+/**
+ * Controller modul Layanan &amp; Order Servis, Biaya &amp; Invoice, dan Riwayat Servis. GET menampilkan halaman,
+ * sedangkan POST mengubah data.
+ *
+ * <ul>
+ *   <li>{@code /layanan}, {@code /layanan/order/*}: daftar, detail, dan perubahan order</li>
+ *   <li>{@code /layanan/katalog/*}: katalog layanan</li>
+ *   <li>{@code /layanan/mekanik/*}: data mekanik</li>
+ *   <li>{@code /invoice/*}: estimasi biaya dan invoice</li>
+ *   <li>{@code /riwayat}: riwayat servis per nomor polisi</li>
+ * </ul>
+ */
 @WebServlet({"/layanan/*", "/invoice/*", "/riwayat"})
 public class WorkshopServlet extends AppServlet {
     private WorkshopService workshop;
@@ -42,7 +54,8 @@ public class WorkshopServlet extends AppServlet {
         try {
             switch (route) {
                 case "/layanan/order/tambah" -> {
-                    id = workshop.createOrder(request.getParameter("plat"), request.getParameter("keluhan"), selectedServices(request));
+                    id = workshop.createOrder(request.getParameter("plat"), request.getParameter("keluhan"),
+                            selectedServices(request));
                     destination = "/layanan/order?id=" + id + "&hasil=order-baru";
                 }
                 case "/layanan/order/layanan" -> {
@@ -68,7 +81,8 @@ public class WorkshopServlet extends AppServlet {
                     destination = "/layanan/katalog?hasil=layanan-diubah";
                 }
                 case "/layanan/mekanik/tambah" -> {
-                    workshop.addMechanic(request.getParameter("nama"), request.getParameter("telepon"), request.getParameter("keahlian"));
+                    workshop.addMechanic(request.getParameter("nama"), request.getParameter("telepon"),
+                            request.getParameter("keahlian"));
                     destination = "/layanan/mekanik?hasil=mekanik-baru";
                 }
                 case "/invoice/estimasi" -> {
@@ -99,6 +113,7 @@ public class WorkshopServlet extends AppServlet {
         }
     }
 
+    /** Menyiapkan data sesuai alamat, lalu meneruskannya ke halaman JSP. */
     private void render(HttpServletRequest request, HttpServletResponse response, String route)
             throws ServletException, IOException {
         String id = request.getParameter("id");
@@ -137,7 +152,8 @@ public class WorkshopServlet extends AppServlet {
                     OrderView order = workshop.getOrder(id);
                     request.setAttribute("order", order);
                     if (order.status() == OrderStatus.MENUNGGU) {
-                        List<String> usedCodes = order.services().stream().map(WorkshopService.ServiceView::code).toList();
+                        List<String> usedCodes = order.services().stream()
+                                .map(WorkshopService.ServiceView::code).toList();
                         request.setAttribute("serviceOptions", workshop.getCatalog().stream()
                                 .filter(item -> !usedCodes.contains(item.code())).toList());
                         request.setAttribute("mechanics", workshop.getMechanics());
@@ -170,10 +186,11 @@ public class WorkshopServlet extends AppServlet {
                     page = "mechanic-form";
                 }
                 case "/invoice" -> {
-                    List<OrderView> orders = workshop.findOrders(null, null).rows();
-                    request.setAttribute("estimateOrders", orders.stream().filter(order -> order.invoiceId().isEmpty()).toList());
-                    request.setAttribute("readyOrders", orders.stream().filter(order -> order.invoiceId().isEmpty()
-                            && order.status() == OrderStatus.SELESAI).toList());
+                    List<OrderView> unbilled = workshop.findOrders(null, null).rows().stream()
+                            .filter(order -> order.invoiceId().isEmpty()).toList();
+                    request.setAttribute("estimateOrders", unbilled);
+                    request.setAttribute("readyOrders", unbilled.stream()
+                            .filter(order -> order.status() == OrderStatus.SELESAI).toList());
                     request.setAttribute("invoices", billing.getInvoices());
                     request.setAttribute("pageTitle", "Biaya & Invoice");
                     page = "billing";
@@ -216,12 +233,14 @@ public class WorkshopServlet extends AppServlet {
         }
     }
 
-    private void setFormError(HttpServletRequest request, HttpServletResponse response, IllegalArgumentException exception) {
+    private void setFormError(HttpServletRequest request, HttpServletResponse response,
+            IllegalArgumentException exception) {
         response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         request.setAttribute("errorMessage", exception.getMessage());
         request.setAttribute("submitted", true);
     }
 
+    /** Alamat lengkap tanpa garis miring di akhir, misalnya {@code /layanan/order}. */
     private String route(HttpServletRequest request) {
         String path = request.getPathInfo();
         return request.getServletPath() + (path == null || "/".equals(path) ? "" : path);
@@ -264,7 +283,8 @@ public class WorkshopServlet extends AppServlet {
                 try {
                     yield new PercentageDiscountPolicy(Integer.parseInt(text(request, "persen")));
                 } catch (NumberFormatException exception) {
-                    throw new IllegalArgumentException("Persentase diskon harus berupa bilangan bulat 0 sampai 100.", exception);
+                    throw new IllegalArgumentException(
+                            "Persentase diskon harus berupa bilangan bulat 0 sampai 100.", exception);
                 }
             }
             default -> throw new IllegalArgumentException("Pilih kebijakan diskon yang tersedia.");

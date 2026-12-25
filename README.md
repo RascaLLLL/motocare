@@ -48,6 +48,20 @@ Build menghasilkan `target/motocare.war`. Salin WAR ke `webapps` pada Tomcat 10.
 
 `Customer` mewarisi data identitas dari `Person`. `Motorcycle` dan `Car` mewarisi data kendaraan dari `Vehicle`; masing-masing mengimplementasikan `getDescription()`. Pendaftaran melalui `AppData.registerVehicle()` menjaga satu pemilik per kendaraan dan keunikan nomor polisi. Setter digunakan untuk nama dan telepon, sementara ID dan pemilik tetap sejak objek dibuat.
 
+## Lokasi konsep OOP
+
+Semua lokasi kode Java berada di `src/main/java/motocare/`.
+
+| Konsep | Lokasi | Penerapan |
+| --- | --- | --- |
+| Inheritance | `model/`, `controller/` | `Customer` dan `Mechanic` mewarisi `Person`. `Motorcycle` dan `Car` mewarisi `Vehicle`. Ketiga servlet modul mewarisi `AppServlet`. |
+| Abstract | `model/Person.java`, `model/Vehicle.java` | Class abstrak dengan method abstrak `getRole()` dan `getDescription()` yang diisi setiap subclass. `controller/AppServlet.java` juga class abstrak. |
+| Interface | `service/DiscountPolicy.java`, `repository/AppDataRepository.java` | `DiscountPolicy` diimplementasikan `NoDiscountPolicy` dan `PercentageDiscountPolicy`. `AppDataRepository` diimplementasikan `JdbcAppDataRepository`. |
+| Java Collection | `model/AppData.java`, `repository/JdbcAppDataRepository.java` | Lima `ArrayList` menyimpan data bengkel. `HashMap` dan `LinkedHashSet` menyusun relasi saat data dimuat dari database. |
+| Exception | `repository/DataAccessException.java`, `model/`, `controller/` | Exception buatan sendiri untuk kegagalan database. Model melempar `IllegalArgumentException` untuk data tidak valid, lalu servlet menangkapnya dan menampilkan pesan di form. |
+| MVC | `model/` dan `service/`, `src/main/webapp/WEB-INF/views/`, `controller/` | Model berisi data dan aturan bisnis, view berisi halaman JSP, dan controller berisi servlet. |
+| JDBC | `config/DatabaseConnection.java`, `repository/JdbcAppDataRepository.java`, `database/setup.sql` | Koneksi `DriverManager`, query `PreparedStatement`, pembacaan `ResultSet`, serta transaksi dengan commit dan rollback. |
+
 ## Menyambungkan ke MySQL
 
 Saat MySQL tersambung, aplikasi memuat seluruh data dari database ketika Tomcat dimulai dan menyimpan setiap perubahan ke database. Data tetap ada setelah restart atau redeploy. Bila MySQL belum dikonfigurasi atau tidak dapat dihubungi, aplikasi tetap berjalan dengan data demo di memori, dan banner di setiap halaman menampilkan alasannya.

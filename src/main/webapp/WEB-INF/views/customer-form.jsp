@@ -34,7 +34,10 @@
                     <p class="field-help" id="phone-help">Masukkan 8–15 digit. Tanda + opsional di awal.</p>
                 </div>
             </div>
-            <div class="form-footer"><a class="btn btn-outline-secondary" href="${backUrl}">Batal</a><button class="btn btn-primary" type="submit">${editing ? 'Simpan perubahan' : 'Simpan pelanggan'}</button></div>
+            <div class="form-footer">
+                <a class="btn btn-outline-secondary" href="${backUrl}">Batal</a>
+                <button class="btn btn-primary" type="submit">${editing ? 'Simpan perubahan' : 'Simpan pelanggan'}</button>
+            </div>
         </form>
     </section>
 </ui:layout>

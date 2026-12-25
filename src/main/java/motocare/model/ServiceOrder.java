@@ -5,14 +5,15 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Order servis satu kendaraan: keluhan, layanan yang dipilih, mekanik, dan status pengerjaan. */
 public class ServiceOrder {
     private final String orderId;
     private final Vehicle vehicle;
-    private Mechanic mechanic;
-    private final List<ServiceItem> services = new ArrayList<>();
     private final String complaint;
-    private OrderStatus status = OrderStatus.MENUNGGU;
+    private final List<ServiceItem> services = new ArrayList<>();
     private final LocalDateTime createdAt;
+    private Mechanic mechanic;
+    private OrderStatus status = OrderStatus.MENUNGGU;
 
     public ServiceOrder(String orderId, Vehicle vehicle, String complaint, List<ServiceItem> services) {
         this(orderId, vehicle, complaint, services, LocalDateTime.now(ZoneId.of("Asia/Jakarta")));
@@ -76,12 +77,11 @@ public class ServiceOrder {
         this.mechanic = mechanic;
     }
 
+    /** Memindahkan status: Menunggu ke Diproses atau Dibatalkan, lalu Diproses ke Selesai. */
     public void changeStatus(OrderStatus next) {
-        if (status == OrderStatus.MENUNGGU && next == OrderStatus.DIPROSES && mechanic == null) {
-            throw new IllegalArgumentException("Tetapkan mekanik sebelum memulai pengerjaan.");
-        }
         if (status.isFinalStatus()) {
-            throw new IllegalArgumentException("Order berstatus " + status.getDeskripsi() + " tidak dapat diubah lagi.");
+            throw new IllegalArgumentException(
+                    "Order berstatus " + status.getDeskripsi() + " tidak dapat diubah lagi.");
         }
         boolean allowed = switch (status) {
             case MENUNGGU -> next == OrderStatus.DIPROSES || next == OrderStatus.DIBATALKAN;
@@ -91,15 +91,13 @@ public class ServiceOrder {
         if (!allowed) {
             throw new IllegalArgumentException("Perubahan status tersebut tidak tersedia untuk order ini.");
         }
+        if (next == OrderStatus.DIPROSES && mechanic == null) {
+            throw new IllegalArgumentException("Tetapkan mekanik sebelum memulai pengerjaan.");
+        }
         status = next;
     }
 
-    private void requireWaiting() {
-        if (status != OrderStatus.MENUNGGU) {
-            throw new IllegalArgumentException("Layanan dan mekanik hanya dapat diubah saat order menunggu.");
-        }
-    }
-
+    /** Jumlah tarif semua layanan dalam order, sebelum diskon. */
     public long calculateSubtotal() {
         try {
             long total = 0;
@@ -109,6 +107,12 @@ public class ServiceOrder {
             return total;
         } catch (ArithmeticException exception) {
             throw new IllegalArgumentException("Subtotal melampaui batas nominal yang didukung.", exception);
+        }
+    }
+
+    private void requireWaiting() {
+        if (status != OrderStatus.MENUNGGU) {
+            throw new IllegalArgumentException("Layanan dan mekanik hanya dapat diubah saat order menunggu.");
         }
     }
 

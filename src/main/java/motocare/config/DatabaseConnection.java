@@ -58,6 +58,7 @@ public final class DatabaseConnection {
         return config;
     }
 
+    /** Menguji koneksi database tanpa menjalankan Tomcat. */
     public static void main(String[] args) throws IOException, SQLException {
         try (Connection connection = getConnection()) {
             if (!connection.isValid(5)) {

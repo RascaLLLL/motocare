@@ -1,5 +1,6 @@
 package motocare.model;
 
+/** Mobil dengan jumlah kursi. */
 public class Car extends Vehicle {
     private final int seatCount;
 

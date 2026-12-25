@@ -1,5 +1,6 @@
 package motocare.model;
 
+/** Sepeda motor dengan kapasitas mesin dalam cc. */
 public class Motorcycle extends Vehicle {
     private final int engineCapacity;
 
